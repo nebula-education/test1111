@@ -1,0 +1,1793 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nebula Academy · Block 4 — Майстерність Інтегрованої Сесії</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Questrial&display=swap" rel="stylesheet">
+<style>
+/* ============== RESET & BASE ============== */
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;background:#0a0b14;color:#F4F4E6;font-family:'Questrial',system-ui,sans-serif;overflow-x:hidden}
+body{position:relative}
+
+/* ============== STAR / METEOR / NEBULA BG ============== */
+.bg-layer{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.nebula-orb{position:absolute;border-radius:50%;filter:blur(60px);opacity:.18;pointer-events:none}
+.nebula-orb.o1{top:-15%;left:-10%;width:55vw;height:55vw;background:radial-gradient(circle,#6F70F6 0%,transparent 70%)}
+.nebula-orb.o2{bottom:-20%;right:-15%;width:60vw;height:60vw;background:radial-gradient(circle,#FF48FF 0%,transparent 70%)}
+.nebula-orb.o3{top:30%;right:20%;width:30vw;height:30vw;background:radial-gradient(circle,#5CCEFF 0%,transparent 70%);opacity:.10}
+
+#stars{position:absolute;inset:0}
+.star{position:absolute;background:#fff;border-radius:50%;animation:twinkle 4s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:.2;transform:scale(1)}50%{opacity:1;transform:scale(1.4)}}
+
+#skyCanvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+
+/* ============== TYPOGRAPHY ============== */
+h1,h2,h3,.serif{font-family:'Lora',Georgia,serif}
+h1{font-family:'Lora',serif;font-weight:700;font-size:clamp(36px,5vw,58px);line-height:1.05;letter-spacing:-.5px;color:#F4F4E6}
+h2{font-family:'Lora',serif;font-weight:600;font-size:clamp(24px,3vw,36px);line-height:1.2}
+h3{font-family:'Lora',serif;font-weight:600;font-size:20px;line-height:1.3}
+.h-sub{font-family:'Questrial',sans-serif;font-weight:400;font-size:clamp(15px,1.7vw,18px);line-height:1.3;color:#888;margin-top:10px;letter-spacing:2px;text-transform:uppercase}
+.kicker{font-family:'Questrial',sans-serif;font-weight:400;font-size:12px;letter-spacing:3px;color:#7a7d8a;text-transform:uppercase;margin-bottom:18px;display:inline-block}
+.kicker .dot{display:inline-block;width:5px;height:5px;border-radius:50%;background:#6F70F6;margin:0 10px 2px;vertical-align:middle}
+.when-label,.ex-q{font-family:'Lora',serif;font-style:italic}
+p,li,button,nav,.body{font-family:'Questrial',system-ui,sans-serif}
+.body{color:#aab1bf;line-height:1.55;font-size:16px}
+
+/* ============== HEADER / NAV ============== */
+header.hdr{position:fixed;top:0;left:0;right:0;z-index:50;background:rgba(10,11,20,.85);backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,.06);padding:14px 32px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.logo-mark{display:flex;align-items:center;gap:10px;font-family:'Lora',serif;font-weight:600;font-size:18px;color:#F4F4E6;text-decoration:none}
+.logo-mark .glyph{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#6F70F6,#FF48FF 70%);box-shadow:0 0 12px rgba(111,112,246,.5)}
+nav.tabs{display:flex;gap:4px;flex-wrap:wrap}
+nav.tabs button{background:transparent;border:none;color:#aab1bf;font-size:14px;padding:8px 14px;border-radius:8px;cursor:pointer;transition:all .2s;font-family:'Questrial',sans-serif;letter-spacing:.2px}
+nav.tabs button:hover{color:#F4F4E6;background:rgba(255,255,255,.04)}
+nav.tabs button.active{background:#F4F4E6;color:#151821;font-weight:600}
+nav.tabs button.locked{opacity:.4;cursor:not-allowed}
+nav.tabs button.locked:hover{background:transparent}
+.xp-wrap{display:flex;align-items:center;gap:10px;min-width:200px}
+.xp-label{font-size:11px;color:#888;letter-spacing:1.5px;text-transform:uppercase}
+.xp-num{font-size:13px;color:#F4F4E6;font-weight:600;font-family:'Lora',serif;font-variant-numeric:tabular-nums}
+.xp-bar-bg{flex:1;height:6px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden;min-width:120px}
+.xp-bar-fill{height:100%;background:linear-gradient(90deg,#6F70F6,#FF48FF,#5CCEFF);border-radius:3px;width:0%;transition:width .8s cubic-bezier(.22,1,.36,1);box-shadow:0 0 12px rgba(111,112,246,.5)}
+
+/* ============== MAIN LAYOUT ============== */
+main{position:relative;z-index:1;padding:96px 32px 96px;max-width:980px;margin:0 auto;min-height:100vh}
+section{display:none;animation:fadeUp .6s ease}
+section.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+
+/* ============== HERO / INTRO ============== */
+.hero{text-align:left;padding:60px 0 40px;max-width:780px;margin:0 auto;position:relative}
+.hero::before{content:'';position:absolute;left:0;top:78px;width:48px;height:1px;background:linear-gradient(90deg,#6F70F6,transparent)}
+.hero-num{font-family:'Questrial',sans-serif;font-weight:400;font-size:12px;letter-spacing:4px;color:#7a7d8a;text-transform:uppercase;margin-bottom:16px;padding-left:60px;display:block}
+.hero h1{margin-bottom:8px;padding-left:60px}
+.hero h1 .accent{font-style:normal;font-weight:700;color:#a5a6ff}
+.hero .h-sub{padding-left:60px;margin-bottom:24px}
+.hero-sub{color:#aab1bf;font-size:18px;line-height:1.5;max-width:580px;margin:0 0 36px;padding-left:60px}
+.hero-toc{margin:0 0 40px;padding-left:60px;max-width:520px}
+.hero-toc-item{padding:14px 0;border-bottom:1px solid rgba(255,255,255,.08);display:flex;align-items:baseline;gap:18px;font-family:'Lora',serif;color:#cbd0db;font-size:18px}
+.hero-toc-item:last-child{border-bottom:none}
+.hero-toc-item .num{font-family:'Questrial',sans-serif;color:#7a7d8a;font-size:12px;letter-spacing:2px;width:36px;flex-shrink:0;font-weight:600}
+.hero-toc-item .name{flex:1}
+.hero-toc-item .min{font-family:'Questrial',sans-serif;font-size:12px;color:#666;letter-spacing:1.5px}
+.hero .cta-row{padding-left:60px}
+@media (max-width:760px){
+  .hero::before{top:50px;width:30px}
+  .hero-num,.hero h1,.hero .h-sub,.hero-sub,.hero-toc,.hero .cta-row{padding-left:42px}
+}
+.cta{display:inline-block;padding:14px 32px;background:#F4F4E6;color:#151821;border:none;border-radius:30px;font-size:15px;font-weight:600;cursor:pointer;font-family:'Questrial',sans-serif;letter-spacing:.3px;transition:all .25s;box-shadow:0 4px 30px rgba(244,244,230,.15)}
+.cta:hover{transform:translateY(-2px);box-shadow:0 8px 40px rgba(244,244,230,.25)}
+.cta.outline{background:transparent;color:#F4F4E6;border:1px solid rgba(244,244,230,.4)}
+.cta.outline:hover{background:rgba(244,244,230,.08)}
+
+.welcome-card{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:32px;margin:32px auto;max-width:680px;text-align:left}
+.welcome-card .meta{font-size:12px;color:#888;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px}
+.welcome-card h3{margin-bottom:12px;color:#F4F4E6}
+.welcome-card p{color:#aab1bf;line-height:1.6;font-size:15px}
+
+/* ============== SECTION HEADER ============== */
+.sec-head{text-align:left;margin-bottom:48px;padding-top:20px;max-width:780px;margin-left:auto;margin-right:auto;position:relative}
+.sec-head::before{content:'';position:absolute;left:0;top:60px;width:48px;height:1px;background:linear-gradient(90deg,#6F70F6,transparent)}
+.sec-head .roman{font-family:'Questrial',sans-serif;font-weight:400;font-size:12px;letter-spacing:4px;color:#7a7d8a;text-transform:uppercase;margin-bottom:14px;padding-left:60px;display:block}
+.sec-head h1{margin-bottom:0;padding-left:60px}
+.sec-head .h-sub{padding-left:60px}
+.sec-head .sub{color:#aab1bf;font-size:16px;line-height:1.5;margin-top:18px;padding-left:60px;max-width:580px}
+@media (max-width:760px){
+  .sec-head::before{top:40px;width:30px}
+  .sec-head .roman,.sec-head h1,.sec-head .h-sub,.sec-head .sub{padding-left:42px}
+}
+
+/* ============== CONTENT BLOCKS ============== */
+.block-title{font-family:'Lora',serif;font-size:22px;font-weight:700;margin:42px 0 14px;color:#F4F4E6;letter-spacing:-.2px}
+.block-title .mini-stat{position:relative;top:-2px;margin-left:10px}
+.intro-quote{padding:22px 26px;border-left:3px solid #6F70F6;background:rgba(111,112,246,.06);border-radius:0 12px 12px 0;margin:24px 0;color:#cbd0db;font-style:normal;font-family:'Lora',serif;font-weight:400;font-size:17px;line-height:1.55}
+.intro-quote.t2{border-color:#FF48FF;background:rgba(255,72,255,.06)}
+.intro-quote.t3{border-color:#5CCEFF;background:rgba(92,206,255,.06)}
+
+/* ============== NEEDS GRID (Тема 1 — 5 типів) ============== */
+.needs-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin:24px 0}
+
+/* ============== FLIP CARDS (shared by needs + detective) ============== */
+.flip-card{position:relative;perspective:1400px;cursor:pointer;min-height:210px}
+.flip-card-inner{position:absolute;inset:0;transition:transform .75s cubic-bezier(.4,0,.2,1);transform-style:preserve-3d;border-radius:16px}
+.flip-card.flipped .flip-card-inner{transform:rotateY(180deg)}
+.flip-front,.flip-back{position:absolute;inset:0;border-radius:16px;padding:22px 22px 38px;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:linear-gradient(135deg,rgba(111,112,246,.07),rgba(255,72,255,.03) 70%,rgba(92,206,255,.02));border:1px solid rgba(111,112,246,.3);box-shadow:0 0 0 1px rgba(111,112,246,.08),0 6px 22px rgba(111,112,246,.1),inset 0 1px 0 rgba(255,255,255,.05);display:flex;flex-direction:column;overflow:hidden}
+.flip-back{transform:rotateY(180deg);background:linear-gradient(135deg,rgba(111,112,246,.14),rgba(255,72,255,.08) 70%,rgba(92,206,255,.04));border-color:rgba(165,166,255,.5);box-shadow:0 0 0 1px rgba(165,166,255,.2),0 8px 30px rgba(111,112,246,.22),inset 0 1px 0 rgba(255,255,255,.07)}
+.flip-card:hover .flip-front,.flip-card:hover .flip-back{border-color:rgba(165,166,255,.6);box-shadow:0 0 0 1px rgba(165,166,255,.3),0 8px 32px rgba(111,112,246,.28),inset 0 1px 0 rgba(255,255,255,.08)}
+.flip-card:hover .flip-card-inner{transform:translateY(-2px)}
+.flip-card.flipped:hover .flip-card-inner{transform:rotateY(180deg) translateY(-2px)}
+.flip-front .ic-roman{font-family:'Lora',serif;font-size:22px;font-weight:700;color:#a5a6ff;margin-bottom:10px;letter-spacing:1px;line-height:1}
+.flip-front h4{font-family:'Lora',serif;font-size:17px;color:#F4F4E6;margin-bottom:8px;font-weight:700;line-height:1.2}
+.flip-front .short{font-family:'Lora',serif;font-size:13px;color:#aab1bf;line-height:1.5;flex:1}
+.flip-back .back-label{font-family:'Questrial',sans-serif;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:#a5a6ff;margin-bottom:10px;font-weight:600}
+.flip-back .back-body{font-family:'Lora',serif;font-size:14px;color:#F4F4E6;line-height:1.55;flex:1;display:flex;align-items:center}
+.flip-hint{position:absolute;bottom:12px;right:16px;font-size:10px;letter-spacing:2px;color:#7a7d8a;text-transform:uppercase;font-family:'Questrial',sans-serif;font-weight:500;display:flex;align-items:center;gap:6px}
+.flip-hint::before,.flip-hint::after{display:none}
+.flip-front .flip-hint::after{content:'↻';font-size:14px;color:#6F70F6;letter-spacing:0;font-family:serif}
+.flip-back .flip-hint::before{content:'↺';font-size:14px;color:#6F70F6;letter-spacing:0;font-family:serif}
+
+/* ============== DRAG-AND-MATCH ============== */
+.match-wrap{margin:32px 0;padding:24px;background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.06);border-radius:18px}
+.match-wrap .lead{font-family:'Lora',serif;font-size:18px;margin-bottom:18px;color:#F4F4E6}
+.match-wrap .hint{font-size:13px;color:#888;margin-bottom:20px}
+.match-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.match-col h5{font-size:11px;letter-spacing:2px;color:#888;text-transform:uppercase;margin-bottom:10px;font-family:'Questrial',sans-serif}
+.phrase-card,.need-target{padding:14px 16px;border-radius:12px;font-size:14px;line-height:1.4;margin-bottom:10px;transition:all .2s}
+.phrase-card{background:rgba(111,112,246,.08);border:1px solid rgba(111,112,246,.25);color:#cbd0db;cursor:grab;font-family:'Questrial',sans-serif}
+.phrase-card.dragging{opacity:.4}
+.phrase-card.matched{background:rgba(87,255,167,.1);border-color:rgba(87,255,167,.4);color:#7effc1;cursor:default}
+.need-target{background:rgba(255,255,255,.04);border:1px dashed rgba(255,255,255,.18);color:#F4F4E6;min-height:50px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.need-target.over{background:rgba(255,72,255,.1);border-color:rgba(255,72,255,.5);border-style:solid}
+.need-target.filled{background:rgba(87,255,167,.08);border-color:rgba(87,255,167,.4);border-style:solid}
+.need-target .lbl{font-weight:600;font-family:'Questrial',sans-serif}
+.need-target .ans{color:#cbd0db;font-family:'Questrial',sans-serif;font-size:13px;flex:1;text-align:right;cursor:grab;padding:6px 8px;border-radius:8px;transition:background .15s;line-height:1.4}
+.need-target .ans:empty{display:none}
+.need-target .ans:not(:empty):hover{background:rgba(255,255,255,.06)}
+.need-target .ans.dragging{opacity:.4}
+.match-pool-zone{min-height:50px;padding:4px 0}
+.match-pool-zone.over{background:rgba(111,112,246,.08);border-radius:12px}
+.match-actions{margin-top:18px;display:flex;gap:10px;justify-content:flex-end;align-items:center}
+.match-fb{font-size:14px;flex:1}
+.match-fb.ok{color:#7effc1}
+.match-fb.bad{color:#ff8c80}
+
+/* ============== DETECTIVE METHOD (uses flip-card too) ============== */
+.detective{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin:24px 0}
+
+/* ============== ORDER LIST (Holistic) ============== */
+.order-wrap{margin:32px 0;padding:24px;background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.06);border-radius:18px}
+.order-wrap .lead{font-family:'Lora',serif;font-size:18px;margin-bottom:8px;color:#F4F4E6}
+.order-list{margin:18px 0;display:flex;flex-direction:column;gap:10px}
+.order-item{padding:14px 16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:12px;cursor:grab;display:flex;align-items:center;gap:14px;transition:all .2s}
+.order-item:hover{background:rgba(255,255,255,.06)}
+.order-item.dragging{opacity:.4}
+.order-item .pos{width:30px;height:30px;border-radius:50%;background:rgba(111,112,246,.15);color:#a5a6ff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px;flex-shrink:0;font-family:'Lora',serif}
+.order-item .txt{font-size:14px;color:#cbd0db;line-height:1.4}
+.order-item.correct{background:rgba(87,255,167,.08);border-color:rgba(87,255,167,.4)}
+.order-item.correct .pos{background:rgba(87,255,167,.2);color:#7effc1}
+.order-item.wrong{background:rgba(255,140,128,.08);border-color:rgba(255,140,128,.4)}
+.order-item.wrong .pos{background:rgba(255,140,128,.2);color:#ff8c80}
+
+/* ============== COMPARE (Surface vs Holistic) ============== */
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:24px 0}
+.compare-col{padding:20px;border-radius:14px}
+.compare-col.surface{background:rgba(255,140,128,.06);border:1px solid rgba(255,140,128,.25)}
+.compare-col.holistic{background:rgba(87,255,167,.06);border:1px solid rgba(87,255,167,.3)}
+.compare-col h5{font-size:11px;letter-spacing:2px;text-transform:uppercase;margin-bottom:10px;font-family:'Questrial',sans-serif}
+.compare-col.surface h5{color:#ff8c80}
+.compare-col.holistic h5{color:#7effc1}
+.compare-col p{font-size:14px;line-height:1.5;color:#cbd0db;font-family:'Questrial',sans-serif}
+
+/* ============== TRUE/FALSE QUIZ ============== */
+.tf-wrap{margin:24px 0;padding:24px;background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.06);border-radius:18px}
+.tf-q{margin-bottom:20px;padding:18px;background:rgba(255,255,255,.03);border-radius:12px;border:1px solid rgba(255,255,255,.06)}
+.tf-q .stmt{font-family:'Lora',serif;font-size:15px;line-height:1.5;color:#F4F4E6;margin-bottom:14px;font-style:normal}
+.tf-btns{display:flex;gap:10px}
+.tf-btn{padding:9px 22px;border-radius:30px;border:1px solid rgba(255,255,255,.15);background:transparent;color:#F4F4E6;cursor:pointer;font-size:14px;font-family:'Questrial',sans-serif;transition:all .2s}
+.tf-btn:hover{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.3)}
+.tf-btn.selected.true{background:rgba(87,255,167,.15);border-color:#57FFA7;color:#7effc1}
+.tf-btn.selected.false{background:rgba(255,140,128,.15);border-color:#ff8c80;color:#ff8c80}
+.tf-btn.locked{cursor:not-allowed;opacity:.7}
+.tf-explain{margin-top:12px;padding:12px;background:rgba(0,0,0,.25);border-radius:10px;font-size:13px;color:#aab1bf;line-height:1.5;display:none}
+.tf-explain.show{display:block;animation:fadeUp .3s}
+.tf-explain strong{color:#F4F4E6;font-family:'Lora',serif}
+
+/* ============== PICK ONE (MCQ) ============== */
+.pick-wrap{margin:24px 0;padding:24px;background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.06);border-radius:18px}
+.pick-q{font-family:'Lora',serif;font-size:17px;font-weight:600;line-height:1.5;color:#F4F4E6;margin-bottom:8px}
+.pick-q .ex-q{display:block;margin-top:10px;padding:14px 16px;border-left:3px solid #6F70F6;background:rgba(111,112,246,.05);border-radius:0 10px 10px 0;font-size:15px;color:#cbd0db;font-family:'Lora',serif;font-weight:400}
+.pick-opts{margin:16px 0;display:flex;flex-direction:column;gap:10px}
+.pick-opt{padding:14px 16px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:12px;cursor:pointer;font-size:14px;color:#cbd0db;line-height:1.5;font-family:'Questrial',sans-serif;transition:all .2s;text-align:left}
+.pick-opt:hover{background:rgba(255,255,255,.05);border-color:rgba(111,112,246,.4)}
+.pick-opt.selected{background:rgba(111,112,246,.12);border-color:#6F70F6;color:#F4F4E6}
+.pick-opt.correct{background:rgba(87,255,167,.1);border-color:#57FFA7;color:#F4F4E6}
+.pick-opt.wrong{background:rgba(255,140,128,.1);border-color:#ff8c80;color:#F4F4E6}
+.pick-opt.locked{cursor:default}
+.pick-explain{margin-top:14px;padding:14px;background:rgba(0,0,0,.25);border-radius:10px;font-size:13px;color:#aab1bf;line-height:1.6;display:none}
+.pick-explain.show{display:block;animation:fadeUp .3s}
+
+/* ============== BRIDGE-PHRASES CLASSIFIER (Conv. Dyn.) ============== */
+.bridge-classify{margin:24px 0}
+.bridge-types{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+.bridge-type{padding:18px 14px;text-align:center;border-radius:14px;border:2px dashed rgba(255,255,255,.15);min-height:140px;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:flex-start;transition:all .2s}
+.bridge-type.over{border-style:solid}
+.bridge-type[data-type="proc"]{background:rgba(111,112,246,.05)}
+.bridge-type[data-type="proc"].over{background:rgba(111,112,246,.15);border-color:#6F70F6}
+.bridge-type[data-type="emo"]{background:rgba(255,72,255,.05)}
+.bridge-type[data-type="emo"].over{background:rgba(255,72,255,.15);border-color:#FF48FF}
+.bridge-type[data-type="intr"]{background:rgba(92,206,255,.05)}
+.bridge-type[data-type="intr"].over{background:rgba(92,206,255,.15);border-color:#5CCEFF}
+.bridge-type h5{font-family:'Lora',serif;font-size:15px;font-weight:600;color:#F4F4E6}
+.bridge-type .desc{font-size:11px;color:#888;line-height:1.4;font-family:'Questrial',sans-serif}
+.bridge-type .drops{margin-top:8px;display:flex;flex-direction:column;gap:6px;width:100%}
+.bridge-type .drop-phrase{padding:8px 10px;background:rgba(0,0,0,.3);border-radius:8px;font-size:12px;font-family:'Questrial',sans-serif;color:#cbd0db;line-height:1.3}
+.bridge-pool{display:flex;flex-wrap:wrap;gap:10px;padding:18px;background:rgba(255,255,255,.02);border-radius:14px;border:1px solid rgba(255,255,255,.06);margin-bottom:14px;min-height:60px}
+.bridge-phrase{padding:10px 14px;background:rgba(244,244,230,.06);border:1px solid rgba(244,244,230,.15);border-radius:30px;font-size:13px;font-family:'Questrial',sans-serif;color:#cbd0db;cursor:grab;transition:all .2s;line-height:1.3}
+.bridge-phrase:hover{background:rgba(244,244,230,.1);border-color:rgba(244,244,230,.3)}
+.bridge-phrase.dragging{opacity:.4}
+
+/* ============== PAUSE-TIMER MINI ============== */
+.pause-sim{margin:24px 0;padding:24px;background:linear-gradient(135deg,rgba(92,206,255,.05),rgba(111,112,246,.05));border:1px solid rgba(92,206,255,.2);border-radius:18px;text-align:center}
+.pause-sim .scene{font-family:'Lora',serif;font-style:normal;font-size:16px;color:#cbd0db;margin-bottom:14px;line-height:1.5;padding:14px 18px;background:rgba(0,0,0,.25);border-radius:12px;border-left:3px solid #5CCEFF}
+.pause-timer{margin:14px auto;width:90px;height:90px;border-radius:50%;border:3px solid rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-family:'Lora',serif;font-size:34px;color:#5CCEFF;position:relative;font-variant-numeric:tabular-nums}
+.pause-timer svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.pause-timer circle{fill:none;stroke-width:3;stroke-linecap:round}
+.pause-timer .ring-bg{stroke:rgba(255,255,255,.08)}
+.pause-timer .ring-fill{stroke:#5CCEFF;stroke-dasharray:251.2;stroke-dashoffset:251.2;transition:stroke-dashoffset .9s linear,stroke .3s}
+.pause-timer.danger{color:#ff8c80}
+.pause-timer.danger .ring-fill{stroke:#ff8c80}
+.pause-opts{display:flex;flex-direction:column;gap:10px;max-width:520px;margin:14px auto}
+.pause-opt{padding:12px 14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:12px;font-size:14px;color:#cbd0db;cursor:pointer;font-family:'Questrial',sans-serif;text-align:left;transition:all .2s;line-height:1.4}
+.pause-opt:hover{background:rgba(255,255,255,.07);border-color:rgba(92,206,255,.4)}
+.pause-opt.correct{background:rgba(87,255,167,.1);border-color:#57FFA7}
+.pause-opt.wrong{background:rgba(255,140,128,.1);border-color:#ff8c80}
+
+/* ============== KNOWLEDGE CHECK ============== */
+.kc-progress{display:flex;justify-content:center;gap:6px;margin:24px 0}
+.kc-dot{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.15);transition:all .2s}
+.kc-dot.cur{background:#FFC60A;transform:scale(1.3)}
+.kc-dot.done.ok{background:#57FFA7}
+.kc-dot.done.bad{background:#ff8c80}
+
+/* ============== FINAL ============== */
+.final-rank{text-align:center;padding:40px 20px;background:radial-gradient(circle at 50% 0%,rgba(111,112,246,.18),transparent 70%);border-radius:24px;margin-bottom:32px}
+.final-num{font-family:'Lora',serif;font-style:normal;font-size:78px;font-weight:700;background:linear-gradient(135deg,#6F70F6,#FF48FF);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;line-height:1;margin:12px 0;letter-spacing:-2px}
+.final-num small{font-size:26px;-webkit-text-fill-color:#888;color:#888;font-weight:400}
+.final-rank-name{font-family:'Lora',serif;font-size:28px;font-weight:700;color:#F4F4E6;margin-bottom:8px}
+.final-rank-name em{color:#a5a6ff;font-style:normal;font-weight:400}
+.final-rank-desc{color:#aab1bf;font-size:15px;max-width:480px;margin:0 auto;line-height:1.5}
+
+.badges-row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:24px 0}
+.badge{padding:24px 18px;border-radius:18px;text-align:center;background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.06);transition:all .3s;position:relative;overflow:hidden}
+.badge.earned{background:rgba(255,255,255,.04);border-color:rgba(111,112,246,.4)}
+.badge.earned::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 0%,rgba(111,112,246,.15),transparent 70%);pointer-events:none}
+.badge .icon{font-size:42px;margin-bottom:10px;display:block;filter:grayscale(1) opacity(.4)}
+.badge.earned .icon{filter:none;animation:badgeGlow 3s ease-in-out infinite}
+@keyframes badgeGlow{0%,100%{filter:drop-shadow(0 0 6px rgba(111,112,246,.4))}50%{filter:drop-shadow(0 0 14px rgba(255,72,255,.6))}}
+.badge h4{font-family:'Lora',serif;font-size:15px;color:#F4F4E6;margin-bottom:4px}
+.badge.earned h4{color:#F4F4E6}
+.badge:not(.earned) h4{color:#888}
+.badge p{font-size:11px;color:#888;line-height:1.4;font-family:'Lora',serif;font-style:italic}
+
+.why-nebula{padding:32px;background:linear-gradient(135deg,rgba(111,112,246,.06),rgba(255,72,255,.04));border:1px solid rgba(111,112,246,.2);border-radius:20px;margin:32px 0}
+.why-nebula h3{font-family:'Lora',serif;font-size:24px;font-weight:700;margin-bottom:8px;color:#F4F4E6}
+.why-nebula .lead{color:#aab1bf;line-height:1.6;font-size:15px;margin-bottom:20px}
+.why-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+.why-item{padding:18px;background:rgba(0,0,0,.25);border-radius:12px;border-top:1px solid rgba(255,255,255,.05)}
+.why-item .why-num{font-family:'Questrial',sans-serif;font-size:13px;letter-spacing:3px;color:#a5a6ff;margin-bottom:8px;font-weight:600;text-transform:uppercase}
+.why-item h5{font-family:'Lora',serif;font-size:15px;color:#F4F4E6;margin-bottom:4px;font-weight:700}
+.why-item p{font-size:13px;color:#aab1bf;line-height:1.5}
+
+.commit-card{padding:28px;background:rgba(255,198,10,.06);border:1px solid rgba(255,198,10,.25);border-radius:18px;margin:24px 0}
+.commit-card h4{font-family:'Lora',serif;font-size:18px;color:#F4F4E6;margin-bottom:6px}
+.commit-card p{color:#aab1bf;font-size:14px;margin-bottom:14px;line-height:1.5}
+.commit-card textarea{width:100%;min-height:80px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:12px;color:#F4F4E6;font-family:'Questrial',sans-serif;font-size:14px;resize:vertical;line-height:1.5}
+.commit-card textarea:focus{outline:none;border-color:#FFC60A}
+
+.nav-bottom{display:flex;justify-content:space-between;align-items:center;margin-top:48px;padding-top:24px;border-top:1px solid rgba(255,255,255,.06);gap:12px}
+.nav-bottom .filler{flex:1}
+
+/* ============== LOADING SCREEN ============== */
+#loader{position:fixed;inset:0;z-index:100;background:#0a0b14;display:none;align-items:center;justify-content:center;padding:40px}
+#loader.show{display:flex;animation:fadeIn .3s}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.loader-frame{position:relative;max-width:760px;width:100%;padding:64px 56px;border-radius:18px;background:linear-gradient(135deg,rgba(20,20,40,.8),rgba(40,20,60,.6));box-shadow:0 0 60px rgba(111,112,246,.15),inset 0 1px 0 rgba(255,255,255,.05)}
+.loader-ornament{position:absolute;top:-22px;left:50%;transform:translateX(-50%);width:44px;height:44px;background:radial-gradient(circle,#6F70F6 0%,#FF48FF 60%,#0a0b14 80%);border-radius:50%;box-shadow:0 0 20px rgba(111,112,246,.5)}
+.loader-label{font-family:'Questrial',sans-serif;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:#a5a6ff;text-align:center;margin-bottom:18px}
+.loader-fact{font-family:'Lora',serif;font-style:normal;font-size:18px;line-height:1.6;color:#F4F4E6;text-align:center;min-height:120px}
+.loader-fact strong{font-style:normal;color:#a5a6ff;font-weight:600}
+.loader-progress{margin-top:36px;height:4px;width:100%;background:rgba(255,255,255,.05);border-radius:2px;overflow:hidden;position:relative}
+.loader-progress-fill{height:100%;background:linear-gradient(90deg,#6F70F6,#FF48FF);border-radius:2px;width:0%;transition:width 5.2s cubic-bezier(.4,0,.2,1);box-shadow:0 0 10px rgba(111,112,246,.6)}
+.loader-skip{margin-top:18px;font-family:'Questrial',sans-serif;font-size:12px;color:#666;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;background:transparent;border:none;text-align:center;width:100%;padding:6px;transition:color .2s}
+.loader-skip:hover{color:#a5a6ff}
+
+/* ============== CELEBRATION ============== */
+#celebration{position:fixed;inset:0;pointer-events:none;z-index:200;display:none}
+#celebration.show{display:block}
+.spark{position:absolute;width:6px;height:6px;border-radius:50%;animation:sparkUp 1.6s ease-out forwards}
+@keyframes sparkUp{
+  0%{opacity:1;transform:translate(0,0) scale(1)}
+  100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.3)}
+}
+
+/* ============== MISC ============== */
+.locked-msg{padding:60px 30px;text-align:center;color:#666}
+.locked-msg .ic{font-size:42px;display:block;margin-bottom:14px;opacity:.5}
+.locked-msg h3{color:#888;margin-bottom:8px;font-family:'Lora',serif}
+.locked-msg p{color:#666;font-size:14px}
+
+.mini-stat{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;background:rgba(255,198,10,.1);border:1px solid rgba(255,198,10,.3);color:#ffd95c;border-radius:30px;font-size:12px;font-family:'Questrial',sans-serif;letter-spacing:.5px}
+.divider-stars{text-align:center;margin:36px 0;color:#444;font-size:14px;letter-spacing:14px}
+
+/* ============== RESPONSIVE ============== */
+@media (max-width:760px){
+  header.hdr{padding:10px 14px;flex-wrap:wrap;gap:10px}
+  nav.tabs{order:3;width:100%;overflow-x:auto;padding-bottom:4px}
+  nav.tabs button{font-size:13px;padding:7px 11px;white-space:nowrap}
+  .xp-wrap{min-width:140px}
+  main{padding:140px 16px 60px}
+  .hero h1{font-size:36px}
+  .needs-grid,.detective,.compare,.bridge-types,.badges-row,.why-grid{grid-template-columns:1fr}
+  .match-cols{grid-template-columns:1fr;gap:8px}
+  .bridge-types{gap:8px}
+  .compare{gap:10px}
+  .nav-bottom{flex-direction:column-reverse}
+  .nav-bottom .cta{width:100%}
+}
+</style>
+</head>
+<body>
+
+<!-- ============== BACKGROUND LAYERS ============== -->
+<div class="bg-layer">
+  <div class="nebula-orb o1"></div>
+  <div class="nebula-orb o2"></div>
+  <div class="nebula-orb o3"></div>
+  <div id="stars"></div>
+  <canvas id="skyCanvas"></canvas>
+</div>
+
+<!-- ============== HEADER ============== -->
+<header class="hdr">
+  <a class="logo-mark" href="#" onclick="go('home');return false">
+    <span class="glyph"></span>
+    <span>Nebula <em style="font-style:italic;color:#a5a6ff;font-weight:400">Academy</em></span>
+  </a>
+  <nav class="tabs" id="navTabs"></nav>
+  <div class="xp-wrap">
+    <span class="xp-label">XP</span>
+    <div class="xp-bar-bg"><div class="xp-bar-fill" id="xpBar"></div></div>
+    <span class="xp-num"><span id="xpNum">0</span><span style="color:#666">/<span id="xpMax">240</span></span></span>
+  </div>
+</header>
+
+<!-- ============== MAIN ============== -->
+<main>
+
+<!-- ============== HOME ============== -->
+<section id="sec-home" class="active">
+  <div class="hero">
+    <span class="hero-num">Block IV — Spiritual Advisor Foundation</span>
+    <h1>Майстерність інтегрованої сесії</h1>
+    <div class="h-sub">Integrated Session Mastery</div>
+    <p class="hero-sub">Клієнт ставить питання — але за ним майже завжди стоїть щось більше. У цьому модулі ти навчишся бачити ширше, чути справжній сенс за словами і м'яко вести до глибинного запиту.</p>
+    <div class="hero-toc">
+      <div class="hero-toc-item"><span class="num">I</span><span class="name">Beyond Words</span></div>
+      <div class="hero-toc-item"><span class="num">II</span><span class="name">Holistic Vision</span></div>
+      <div class="hero-toc-item"><span class="num">III</span><span class="name">The Conversation Dynamic</span></div>
+    </div>
+    <div class="cta-row"><button class="cta" onclick="loadInto('t1')">Почати →</button></div>
+  </div>
+
+  <div class="welcome-card">
+    <div class="meta">Що тут на тебе чекає</div>
+    <h3>Не теорія, а тренажер сесії</h3>
+    <p>Тут немає водянистих лекцій. Кожна тема — це короткий смисловий блок плюс інтерактив, де ти приймаєш рішення як справжній едвайзор. Ти бачиш реальні фрази клієнтів і пробуєш на них реагувати. На виході отримуєш XP, три бейджі за кожну тему та свій ранг майстерності.</p>
+  </div>
+
+  <div class="welcome-card">
+    <div class="meta">Що ти будеш вміти після цього модуля</div>
+    <p style="margin-bottom:10px"><strong style="color:#F4F4E6;font-family:'Lora',serif;font-weight:600">Декодувати "питання за питанням"</strong> — чути справжній біль за поверхневою фразою у перші 3 хвилини.</p>
+    <p style="margin-bottom:10px"><strong style="color:#F4F4E6;font-family:'Lora',serif;font-weight:600">Бачити ситуацію цілісно</strong> — рухати клієнта від фрагмента до цілого: причини, патерни, можливості.</p>
+    <p><strong style="color:#F4F4E6;font-family:'Lora',serif;font-weight:600">Тримати тканину розмови</strong> — керувати паузами, темпом і робити клієнта учасником рідингу.</p>
+  </div>
+</section>
+
+<!-- ============== TOPIC 1: BEYOND WORDS ============== -->
+<section id="sec-t1">
+  <div class="sec-head">
+    <span class="roman">Тема I</span>
+    <h1>Beyond Words</h1>
+    <div class="h-sub">Finding the true inquiry</div>
+    <p class="sub">Як чути не тільки те, що сказано, а й те, що ховається за першим запитанням клієнта.</p>
+  </div>
+
+  <div class="intro-quote">
+    «Чи він повернеться?» — питає клієнтка. Але насправді її болить інше: «Я ще важлива?» Сильна робота едвайзора починається тоді, коли ти чуєш цю різницю.
+  </div>
+
+  <h3 class="block-title">5 типів справжнього запиту</h3>
+  <p class="body" style="margin-bottom:8px">За поверхневими питаннями майже завжди ховаються глибші потреби. Натисни на картку, щоб побачити приклад.</p>
+  <div class="needs-grid" id="needsGrid"></div>
+
+  <h3 class="block-title">Метод детектива — чотири інструменти</h3>
+  <p class="body" style="margin-bottom:8px">Сильна робота едвайзора починається з уміння помічати непрямі сигнали. Натисни картку, щоб розкрити приклад.</p>
+  <div class="detective" id="detectiveGrid"></div>
+
+  <h3 class="block-title">Тренажер: фраза → потреба <span class="mini-stat">+25 XP</span></h3>
+  <p class="body" style="margin-bottom:8px">Клієнти часто говорять одне — а болить інше. З'єднай фразу клієнта з потребою, яка за нею стоїть. Перетягни кожну фразу до правильної потреби.</p>
+  <div class="match-wrap">
+    <div class="match-cols">
+      <div class="match-col">
+        <h5>Фраза клієнта</h5>
+        <div id="phrasePool" class="match-pool-zone"></div>
+      </div>
+      <div class="match-col">
+        <h5>Справжня потреба</h5>
+        <div id="needTargets"></div>
+      </div>
+    </div>
+    <div class="match-actions">
+      <span class="match-fb" id="matchFb"></span>
+      <button class="cta outline" onclick="resetMatch('t1')">Скинути</button>
+      <button class="cta outline" onclick="checkMatch()">Перевірити</button>
+    </div>
+  </div>
+
+  <h3 class="block-title">Контрольне питання <span class="mini-stat">+10 XP</span></h3>
+  <div class="pick-wrap" id="pickT1"></div>
+
+  <div class="nav-bottom">
+    <button class="cta outline" onclick="go('home')">← На головну</button>
+    <span class="filler"></span>
+    <button class="cta" onclick="loadInto('t2')" id="t1Next" disabled style="opacity:.5">Далі — Holistic Vision</button>
+  </div>
+</section>
+
+<!-- ============== TOPIC 2: HOLISTIC VISION ============== -->
+<section id="sec-t2">
+  <div class="sec-head">
+    <span class="roman">Тема II</span>
+    <h1>Holistic Vision</h1>
+    <div class="h-sub">From fragments to the whole picture</div>
+    <p class="sub">Як бачити ситуацію клієнта цілісно — у зв'язках, патернах і глибшому контексті.</p>
+  </div>
+
+  <div class="intro-quote t2">
+    Сесія стає по-справжньому значущою, коли веде клієнта від розуміння до конкретного кроку вперед. Інсайт без дії розчиняється.
+  </div>
+
+  <h3 class="block-title">Від поверхні до глибини</h3>
+  <p class="body" style="margin-bottom:8px">Клієнт приходить з фрагментом — окремою ситуацією, болем, питанням. Ваша задача — тримати в голові ціле: що нещодавно відбулося, які труднощі є зараз, які закономірності і можливості відкриваються.</p>
+
+  <div class="compare">
+    <div class="compare-col surface">
+      <h5>❌ Поверхнева відповідь</h5>
+      <p>«Карти показують позитивну енергію — все буде добре».<br><br>Реакція лише на симптом, без зв'язків. Клієнт йде з порожнім заспокоєнням.</p>
+    </div>
+    <div class="compare-col holistic">
+      <h5>✦ Цілісна відповідь</h5>
+      <p>«На якій сфері свого життя хочеш зосередитись — стосунки, робота чи щось особисте? Це допоможе мені бачити, що саме зараз потребує найбільшої уваги».</p>
+    </div>
+  </div>
+
+  <h3 class="block-title">Тренажер: послідовність "інсайт → дія" <span class="mini-stat">+15 XP</span></h3>
+  <p class="body" style="margin-bottom:8px">Постав кроки від інсайту до дії у правильному порядку. Перетягуй елементи вгору / вниз.</p>
+  <div class="order-wrap">
+    <div class="order-list" id="orderList"></div>
+    <div class="match-actions">
+      <span class="match-fb" id="orderFb"></span>
+      <button class="cta outline" onclick="checkOrder()">Перевірити</button>
+    </div>
+  </div>
+
+  <h3 class="block-title">Cause-and-Effect: повторювані ситуації</h3>
+  <p class="body">Однакові виклики у стосунках, роботі чи фінансах повторюються, бо мають спільне коріння у минулому. Корисний підхід: <strong style="color:#F4F4E6">Поточна ситуація → Минуле → Справжня причина</strong> — питання «Чи траплялось щось подібне раніше?» допомагає клієнту побачити ширшу картину.</p>
+
+  <h3 class="block-title">True / False <span class="mini-stat">+15 XP</span></h3>
+  <div class="tf-wrap" id="tfT2"></div>
+
+  <div class="nav-bottom">
+    <button class="cta outline" onclick="go('t1')">← Назад</button>
+    <span class="filler"></span>
+    <button class="cta" onclick="loadInto('t3')" id="t2Next" disabled style="opacity:.5">Далі — Conversation Dynamic</button>
+  </div>
+</section>
+
+<!-- ============== TOPIC 3: CONVERSATION DYNAMIC ============== -->
+<section id="sec-t3">
+  <div class="sec-head">
+    <span class="roman">Тема III</span>
+    <h1>The Conversation Dynamic</h1>
+    <div class="h-sub">Pauses, bridges, the art of the gap</div>
+    <p class="sub">Як тримати увагу клієнта, керувати паузами і читати між рядків під час сесії.</p>
+  </div>
+
+  <div class="intro-quote t3">
+    Час очікування — це не слабке місце сесії, а можливість поглибити довіру і зробити клієнта живим учасником процесу.
+  </div>
+
+  <h3 class="block-title">Перехідні фрази трьох типів</h3>
+  <p class="body" style="margin-bottom:8px">Поки ти розкладаєш карти або обдумуєш відповідь — клієнт може почати сумніватись, чи розмова взагалі триває. Перехідні фрази тримають зв'язок живим. Розклади приклади до правильного типу.</p>
+
+  <div class="bridge-classify">
+    <div class="bridge-pool" id="bridgePool"></div>
+    <div class="bridge-types">
+      <div class="bridge-type" data-type="proc" ondrop="dropBridge(event)" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')">
+        <h5>Процесні</h5>
+        <div class="desc">Описують що ти зараз робиш</div>
+        <div class="drops"></div>
+      </div>
+      <div class="bridge-type" data-type="emo" ondrop="dropBridge(event)" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')">
+        <h5>Емоційні</h5>
+        <div class="desc">Передають енергію питання</div>
+        <div class="drops"></div>
+      </div>
+      <div class="bridge-type" data-type="intr" ondrop="dropBridge(event)" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')">
+        <h5>Інтригуючі</h5>
+        <div class="desc">Натякають на щось важливе</div>
+        <div class="drops"></div>
+      </div>
+    </div>
+    <div class="match-actions">
+      <span class="match-fb" id="bridgeFb"></span>
+      <button class="cta outline" onclick="checkBridge()">Перевірити <span style="color:#888">· +15 XP</span></button>
+    </div>
+  </div>
+
+  <h3 class="block-title">Інструменти детектива в чаті <span class="mini-stat">+20 XP</span></h3>
+  <p class="body" style="margin-bottom:8px">З'єднай відповідь едвайзора з інструментом, який вона ілюструє.</p>
+  <div class="match-wrap">
+    <div class="match-cols">
+      <div class="match-col">
+        <h5>Відповідь едвайзора</h5>
+        <div id="convPhrasePool" class="match-pool-zone"></div>
+      </div>
+      <div class="match-col">
+        <h5>Інструмент</h5>
+        <div id="convNeedTargets"></div>
+      </div>
+    </div>
+    <div class="match-actions">
+      <span class="match-fb" id="convMatchFb"></span>
+      <button class="cta outline" onclick="resetMatch('t3')">Скинути</button>
+      <button class="cta outline" onclick="checkConvMatch()">Перевірити</button>
+    </div>
+  </div>
+
+  <h3 class="block-title">Симуляція паузи <span class="mini-stat">+10 XP</span></h3>
+  <p class="body" style="margin-bottom:8px">Клієнт написав болюче. У тебе 7 секунд, поки розкладаєш карти, щоб дати перехідну фразу. Обери, що скажеш — поки лічильник не закінчиться.</p>
+  <div class="pause-sim" id="pauseSim"></div>
+
+  <div class="nav-bottom">
+    <button class="cta outline" onclick="go('t2')">← Назад</button>
+    <span class="filler"></span>
+    <button class="cta" onclick="loadInto('kc')" id="t3Next" disabled style="opacity:.5">Перейти до перевірки</button>
+  </div>
+</section>
+
+<!-- ============== KNOWLEDGE CHECK ============== -->
+<section id="sec-kc">
+  <div class="sec-head">
+    <span class="roman">Перевірка</span>
+    <h1>Knowledge Check</h1>
+    <div class="h-sub">Real phrases, real moments</div>
+    <p class="sub">Тут немає теорії — лише реальні ситуації, реальні фрази і моменти, де треба обрати, як реагувати. Прохідний бал — 85%.</p>
+  </div>
+  <div class="kc-progress" id="kcProgress"></div>
+  <div id="kcContainer"></div>
+  <div class="nav-bottom">
+    <button class="cta outline" onclick="go('t3')">← Назад</button>
+    <span class="filler"></span>
+    <button class="cta" onclick="loadInto('final')" id="kcNext" disabled style="opacity:.5">Завершити модуль</button>
+  </div>
+</section>
+
+<!-- ============== FINAL ============== -->
+<section id="sec-final">
+  <div class="sec-head">
+    <span class="roman">Block IV — завершено</span>
+    <h1>Підсумок майстерності</h1>
+    <div class="h-sub">What you carry forward</div>
+  </div>
+
+  <div class="final-rank">
+    <div style="font-size:11px;letter-spacing:3px;color:#888;text-transform:uppercase">Твій результат</div>
+    <div class="final-num"><span id="finalXP">0</span><small>/<span id="finalXPMax">240</span></small></div>
+    <div class="final-rank-name" id="finalRankName"></div>
+    <div class="final-rank-desc" id="finalRankDesc"></div>
+  </div>
+
+  <h3 class="block-title">Бейджі майстерності</h3>
+  <div class="badges-row" id="badgesRow"></div>
+
+  <div class="why-nebula">
+    <h3>Чому варто залишитися на Nebula</h3>
+    <p class="lead">Цей модуль — лише четверта сходинка з шести у програмі Spiritual Advisor Foundation. Те, що тут опановано, інші платформи навіть не торкаються.</p>
+    <div class="why-grid">
+      <div class="why-item">
+        <div class="why-num">I.</div>
+        <h5>Глибина, а не шаблон</h5>
+        <p>Ми не вчимо "відповідай за 10 секунд". Ми вчимо чути людину за словами — і саме це робить сесію значущою.</p>
+      </div>
+      <div class="why-item">
+        <div class="why-num">II.</div>
+        <h5>Шість тижнів — твій ріст</h5>
+        <p>Кожен тиждень — нова сходинка: від базового рідингу до етики складних кейсів. Ти зростаєш по структурі, а не наосліп.</p>
+      </div>
+      <div class="why-item">
+        <div class="why-num">III.</div>
+        <h5>Грейди і метрики</h5>
+        <p>Чим точніше ти чуєш клієнта — тим вищий грейд. CSAT, retention, довжина чатів — твоя експертиза вимірюється і винагороджується.</p>
+      </div>
+      <div class="why-item">
+        <div class="why-num">IV.</div>
+        <h5>Команда поруч</h5>
+        <p>Board of Experts, наставники, peer-коучинг — ти вчишся не сам(а). Складні кейси завжди можна розібрати з кимось досвідченим.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="commit-card">
+    <h4>Один крок у твоїй першій сесії</h4>
+    <p>Найважливіше зараз — зробити маленьку конкретну дію. Запиши однією фразою: що ти застосуєш у першому ж чаті після цього модуля?</p>
+    <textarea id="commitText" placeholder="Наприклад: «Перш ніж дати відповідь — спитаю, на якій сфері клієнт хоче зосередитись»"></textarea>
+  </div>
+
+  <div class="divider-stars">— · —</div>
+
+  <p class="body" style="text-align:center;font-style:italic;font-family:'Lora',serif;font-size:18px;color:#cbd0db;max-width:560px;margin:0 auto 32px">«Едвайзор, який чує не лише слова, а й те, що за ними, — дає клієнту не просто відповідь, а момент справжньої ясності»</p>
+
+  <div class="nav-bottom" style="justify-content:center">
+    <button class="cta outline" onclick="restart()">Пройти ще раз</button>
+    <button class="cta" onclick="go('home')">На головну</button>
+  </div>
+</section>
+
+</main>
+
+<!-- ============== LOADING SCREEN ============== -->
+<div id="loader">
+  <div class="loader-frame">
+    <div class="loader-ornament"></div>
+    <div class="loader-label" id="loaderLabel">Завантаження теми</div>
+    <div class="loader-fact" id="loaderFact"></div>
+    <div class="loader-progress"><div class="loader-progress-fill" id="loaderProgress"></div></div>
+    <button class="loader-skip" id="loaderSkip" onclick="skipLoader()">Пропустити →</button>
+  </div>
+</div>
+
+<!-- ============== CELEBRATION ============== -->
+<div id="celebration"></div>
+
+<script>
+/* ============== STAR / METEOR FACTORY ============== */
+(function makeStars(){
+  const wrap=document.getElementById('stars');
+  for(let i=0;i<140;i++){
+    const s=document.createElement('div');
+    s.className='star';
+    const sz=Math.random()*1.8+0.4;
+    s.style.width=sz+'px';
+    s.style.height=sz+'px';
+    s.style.left=Math.random()*100+'%';
+    s.style.top=Math.random()*100+'%';
+    s.style.animationDelay=Math.random()*4+'s';
+    s.style.animationDuration=(Math.random()*4+3)+'s';
+    s.style.opacity=Math.random()*0.6+0.2;
+    wrap.appendChild(s);
+  }
+})();
+/* Canvas-based shooting stars (natural trails, smooth fade, varied paths) */
+(function initSky(){
+  const canvas=document.getElementById('skyCanvas');
+  const ctx=canvas.getContext('2d');
+  let W,H;
+  function resize(){W=canvas.width=window.innerWidth*window.devicePixelRatio;H=canvas.height=window.innerHeight*window.devicePixelRatio;canvas.style.width=window.innerWidth+'px';canvas.style.height=window.innerHeight+'px';ctx.scale(1,1)}
+  resize();window.addEventListener('resize',resize);
+  const dpr=window.devicePixelRatio||1;
+  const TINTS=[
+    {r:255,g:255,b:255}, // white
+    {r:255,g:255,b:255},
+    {r:255,g:255,b:255}, // weighted toward white
+    {r:200,g:200,b:255}, // pale blue
+    {r:220,g:200,b:255}  // pale lavender
+  ];
+  class Trail{
+    constructor(){
+      const fromTop=Math.random()<.6;
+      if(fromTop){
+        this.x=(Math.random()*0.7+0.1)*W;
+        this.y=-20*dpr;
+      }else{
+        this.x=-20*dpr;
+        this.y=(Math.random()*0.4+0.05)*H;
+      }
+      const ang=(Math.random()*30+30)*Math.PI/180; // 30..60deg downward-right
+      const speed=(Math.random()*1.4+1.6)*dpr;
+      this.vx=Math.cos(ang)*speed;
+      this.vy=Math.sin(ang)*speed;
+      this.tail=[];
+      this.maxLen=Math.floor(Math.random()*16+18);
+      this.life=1;
+      this.fade=0;
+      this.tint=TINTS[Math.floor(Math.random()*TINTS.length)];
+      this.size=(Math.random()*0.7+0.9)*dpr;
+      this.dead=false;
+      this.frames=0;
+      this.totalFrames=Math.floor(Math.random()*60+90);
+    }
+    update(){
+      this.frames++;
+      if(this.fade<1)this.fade=Math.min(1,this.fade+0.04);
+      this.x+=this.vx;this.y+=this.vy;
+      this.tail.unshift({x:this.x,y:this.y});
+      if(this.tail.length>this.maxLen)this.tail.pop();
+      // begin fadeout in last third of life
+      if(this.frames>this.totalFrames*0.65){
+        this.life-=1/(this.totalFrames*0.35);
+      }
+      if(this.life<=0||this.x>W+50||this.y>H+50)this.dead=true;
+    }
+    draw(){
+      const t=this.tint;
+      // trail as series of fading line segments
+      for(let i=0;i<this.tail.length-1;i++){
+        const a=this.tail[i],b=this.tail[i+1];
+        const ratio=1-i/this.tail.length;
+        const alpha=ratio*ratio*0.7*this.fade*Math.max(this.life,0);
+        if(alpha<0.01)continue;
+        ctx.beginPath();
+        ctx.strokeStyle=`rgba(${t.r},${t.g},${t.b},${alpha.toFixed(3)})`;
+        ctx.lineWidth=ratio*this.size*1.4;
+        ctx.lineCap='round';
+        ctx.moveTo(a.x,a.y);
+        ctx.lineTo(b.x,b.y);
+        ctx.stroke();
+      }
+      // soft glow head
+      const glowR=this.size*8;
+      const grd=ctx.createRadialGradient(this.x,this.y,0,this.x,this.y,glowR);
+      grd.addColorStop(0,`rgba(${t.r},${t.g},${t.b},${(0.35*this.fade*this.life).toFixed(3)})`);
+      grd.addColorStop(1,`rgba(${t.r},${t.g},${t.b},0)`);
+      ctx.fillStyle=grd;
+      ctx.beginPath();ctx.arc(this.x,this.y,glowR,0,Math.PI*2);ctx.fill();
+      // bright head dot
+      ctx.fillStyle=`rgba(${t.r},${t.g},${t.b},${(0.95*this.fade*this.life).toFixed(3)})`;
+      ctx.beginPath();ctx.arc(this.x,this.y,this.size,0,Math.PI*2);ctx.fill();
+    }
+  }
+  const trails=[];
+  function step(){
+    ctx.clearRect(0,0,W,H);
+    if(trails.length<2 && Math.random()<0.006)trails.push(new Trail());
+    for(let i=trails.length-1;i>=0;i--){
+      trails[i].update();
+      trails[i].draw();
+      if(trails[i].dead)trails.splice(i,1);
+    }
+    requestAnimationFrame(step);
+  }
+  // first one a bit after load
+  setTimeout(()=>trails.push(new Trail()),2200);
+  step();
+})();
+
+/* ============== STATE ============== */
+const STATE={
+  xp:0,
+  maxXP:240,
+  rewards:{}, // section -> set of rewards already given
+  unlocked:{home:true,t1:true,t2:false,t3:false,kc:false,final:false},
+  badges:{t1:false,t2:false,t3:false},
+  current:'home'
+};
+
+const SECTIONS=[
+  {id:'home',label:'Головна'},
+  {id:'t1',label:'I · Beyond Words'},
+  {id:'t2',label:'II · Holistic Vision'},
+  {id:'t3',label:'III · Conversation Dynamic'},
+  {id:'kc',label:'Перевірка'},
+  {id:'final',label:'Підсумок'}
+];
+
+const FACTS=[
+  'Клієнт <strong>дуже рідко</strong> одразу озвучує справжній біль — він приносить безпечнішу версію свого запиту.',
+  'За поверхневими питаннями («Чи він повернеться?») майже завжди ховаються глибші потреби («Я ще важлива?»).',
+  '<strong>5 типів справжнього запиту:</strong> Безпека · Підтвердження цінності · Розуміння · Надія · Контроль.',
+  'Час очікування — це не слабке місце сесії, а <strong>можливість поглибити довіру</strong>.',
+  'Сильні відповіді поєднують <strong>зовнішню ситуацію з внутрішньою реакцією клієнта</strong> — саме це дає справжню ясність.',
+  '<strong>Повторення</strong> майже завжди означає, що справжній біль ще не був почутий — а не що відповідь була неправильною.',
+  'Перехідні фрази 3 типів: <strong>процесні · емоційні · інтригуючі</strong> — кожен тип тримає зв\'язок по-своєму.',
+  'Клієнт стає <strong>живим учасником</strong> рідингу, коли ти просиш його зосередитись, обрати число чи помітити відчуття в тілі.',
+  'Сесія стає по-справжньому значущою, коли веде клієнта <strong>від розуміння до конкретного кроку</strong> вперед.',
+  'Інсайт без дії розчиняється — справжня цінність сесії <strong>в маленькій конкретній дії</strong>, яку клієнт може зробити вже зараз.'
+];
+
+/* ============== DATA ============== */
+const NEEDS=[
+  {key:'safety',ic:'🛡',title:'Безпека',short:'«Чи зміниться щось — це не страшно?»',ex:'Питання типу «Коли це вже зміниться?» часто означає не нетерпіння, а потребу почуватись захищено в невідомості.'},
+  {key:'value',ic:'💎',title:'Підтвердження власної цінності',short:'«Я ще важлива?»',ex:'«Він взагалі думає про мене?» — це не про нього, це про потребу почути, що ти ще маєш значення.'},
+  {key:'understand',ic:'🌗',title:'Розуміння',short:'«Чому це сталося?»',ex:'«Чому він так поводиться?» — клієнт шукає не вирок, а сенс. Ясність про причини зменшує тривогу.'},
+  {key:'hope',ic:'✨',title:'Надія',short:'«Чи є шанс?»',ex:'«Чи є ще хоч якийсь шанс?» — пряма потреба у надії, навіть якщо ситуація складна.'},
+  {key:'control',ic:'🧭',title:'Контроль',short:'«Що я можу зробити?»',ex:'«Він бачив мої повідомлення?» — потреба в контролі над тим, що зараз неможливо контролювати.'}
+];
+
+const PHRASES=[
+  {text:'«Він взагалі думає про мене?»',need:'value'},
+  {text:'«Коли це вже зміниться?»',need:'safety'},
+  {text:'«Чому він так поводиться?»',need:'understand'},
+  {text:'«Чи є ще хоч якийсь шанс?»',need:'hope'},
+  {text:'«Він бачив мої повідомлення?»',need:'control'}
+];
+
+const DETECTIVE=[
+  {n:'I',title:'Помічати, що не сказано',body:'Іноді найважливіше — те, про що клієнт мовчить.',ex:'Клієнт детально описує події — але ні слова про власні почуття. Це сигнал.'},
+  {n:'II',title:'Віддзеркалювати емоцію',body:'Назвати вголос те, що клієнт відчуває, але ще не оформив у слова.',ex:'«Здається, ти не просто сумуєш за ним — а сумуєш за відчуттям, що ти важлива».'},
+  {n:'III',title:'З\'єднувати подію з реакцією',body:'Зовнішня ситуація → внутрішня реакція. Саме це дає клієнту ясність.',ex:'«Його мовчання боляче не саме по собі — воно торкає твій страх бути забутою».'},
+  {n:'IV',title:'Відкривати наступний крок',body:'Не залишати клієнта в інсайті — м\'яко вести до маленької конкретної дії.',ex:'«Ми торкнулися чогось важливого. Хочеш, я подивлюся, що може допомогти тобі рухатись далі?»'}
+];
+
+const PICK_T1={
+  q:'Клієнтка пише: ',
+  exq:'"What\'s coming for me? Just tell me what you see."',
+  prompt:'Яка відповідь едвайзора найефективніша?',
+  options:[
+    {t:'A) Зробити загальний рідинг на наступний місяць і описати головні події',ok:false,why:'Широка відповідь без фокусу залишає клієнтку без реальної опори — навіть якщо щось «резонує».'},
+    {t:'B) «На якій сфері твого життя хочеш зосередитись — стосунки, робота чи щось особисте?»',ok:true,why:'М\'яке уточнююче питання на старті переводить розмиту просьбу у справжній фокус. Це і є цілісний підхід.'},
+    {t:'C) «Я бачу позитивну енергію попереду — все буде добре»',ok:false,why:'Порожнє заспокоєння без глибини. Клієнтка не отримує реального орієнтиру.'},
+    {t:'D) Зробити загальний рідинг, потім спитати, що "резонує"',ok:false,why:'Без початкового фокусу клієнтка не має критерію, що «резонує», а що ні.'}
+  ]
+};
+
+const TF_T2=[
+  {s:'Якщо клієнт ставить розмите запитання — найкраще одразу дати широку відповідь, щоб охопити всі можливі сфери його життя.',ok:false,why:'False. Широка відповідь залишає клієнта без реального орієнтиру. Корисніше м\'яко спитати, на якій сфері він хоче зосередитись.'},
+  {s:'Якщо клієнт повторює подібне питання знов — це сигнал, що справжній біль ще не був почутий.',ok:true,why:'True. Повторення майже завжди означає, що відповідь не торкнулася реальної потреби — а не що технічно вона була невірною.'},
+  {s:'Найсильніші відповіді едвайзора пояснюють лише зовнішню ситуацію — що робить інша людина і чому.',ok:false,why:'False. Найсильніші відповіді поєднують зовнішню ситуацію з внутрішньою реакцією клієнта — саме це дає справжню ясність.'}
+];
+
+const ORDER_STEPS=[
+  {id:1,txt:'Клієнт розуміє, що хоче чогось іншого у своєму житті'},
+  {id:2,txt:'Ти описуєш ситуацію і повторюваний сценарій, який помічаєш'},
+  {id:3,txt:'Разом знаходите одну маленьку дію, яку можна зробити вже зараз'},
+  {id:4,txt:'Клієнт починає впізнавати цей сценарій у своєму власному досвіді'}
+];
+const ORDER_CORRECT=[2,4,1,3]; // ids у правильному порядку
+
+const BRIDGE_PHRASES=[
+  {t:'«Розкладаю карти, хвилинку»',type:'proc'},
+  {t:'«Зараз сфокусуюсь на твоєму питанні»',type:'proc'},
+  {t:'«Відчуваю багато енергії навколо твого питання»',type:'emo'},
+  {t:'«Ця ситуація відгукується дуже сильно»',type:'emo'},
+  {t:'«Одна карта мене зупинила — зараз поясню чому»',type:'intr'},
+  {t:'«Тут є шар, який я хочу тобі показати»',type:'intr'}
+];
+
+const CONV_PHRASES=[
+  {text:'«Ти розповіла що сталося — але не сказала, як ти з цим насправді»',tool:'mirror'},
+  {text:'«Відчувається, що ти не просто сумуєш за ним — а сумуєш за відчуттям, що ти важлива»',tool:'connect'},
+  {text:'«Його мовчання боляче не саме по собі — воно торкає твій страх бути забутою»',tool:'unspoken'},
+  {text:'«Ми торкнулися чогось важливого. Хочеш, я подивлюся, що може допомогти тобі рухатись далі?»',tool:'next'}
+];
+const CONV_TOOLS=[
+  {key:'mirror',label:'Віддзеркалюй емоцію'},
+  {key:'connect',label:'З\'єднуй подію з реакцією'},
+  {key:'unspoken',label:'Помічай, що не сказано'},
+  {key:'next',label:'Відкривай наступний крок'}
+];
+
+const PAUSE_SCENE={
+  scene:'Клієнтка: "I feel so lost. I gave everything to this relationship and now it\'s over. I don\'t know who I am anymore."',
+  options:[
+    {t:'«Все буде добре, дорога. Час лікує. Карти показують кращі часи попереду! ☀️»',ok:false,why:'Це порожнє заспокоєння без глибини — клієнтка ще не відчула, що її чують.'},
+    {t:'«Я бачу, що цей зв\'язок мав закінчитись. Зараз перевірю, які уроки тобі треба засвоїти».',ok:false,why:'Холодна аналітика, яка ставить інтерпретацію вище, ніж біль клієнтки.'},
+    {t:'«Те, що ти зараз відчуваєш — біль втрати себе у любові — один з найглибших. Розкладаю карти, хочу подивитися, де чекає твоя сила».',ok:true,why:'Спершу зв\'язок з емоцією, потім обіцянка дії — клієнтка відчуває, що її чують, і одночасно отримує перехід до рідингу.'}
+  ]
+};
+
+/* Knowledge Check — new questions that do NOT duplicate trainers in topics */
+const KC_ORDER_STEPS=[
+  {id:1,txt:'Клієнт описує поточну ситуацію — те, що болить просто зараз'},
+  {id:2,txt:'Ти м\'яко питаєш, чи траплялося щось подібне раніше'},
+  {id:3,txt:'Клієнт впізнає схожий патерн у своєму минулому досвіді'},
+  {id:4,txt:'Разом ви бачите справжню причину, яка з\'єднує обидва моменти'}
+];
+const KC_BEYOND_PHRASES=[
+  {text:'«Я не знаю, що буде далі — і це лякає»',need:'safety'},
+  {text:'«Він тепер з кимось іншим»',need:'value'},
+  {text:'«Чому це постійно повторюється зі мною?»',need:'understand'},
+  {text:'«Я майже не вірю, що щось зміниться»',need:'hope'},
+  {text:'«Не знаю, що сказати їй наступного разу»',need:'control'}
+];
+const KC_CONV_SIGNALS=[
+  {text:'Клієнт детально описує події — але жодного слова про власні почуття',tool:'mirror'},
+  {text:'Клієнт пов\'язує свою реакцію виключно з тим, що зробила інша людина',tool:'connect'},
+  {text:'Клієнт раптово замовкає після твоєї прямої відповіді',tool:'unspoken'},
+  {text:'Клієнт щойно отримав болюче усвідомлення і не знає, що з ним робити',tool:'next'}
+];
+
+const KC_QUESTIONS=[
+  // ─── Holistic Vision (3) ───
+  {type:'pick',topic:'Holistic Vision',q:'Клієнтка пише:',exq:'"У мене все валиться — і робота, і стосунки, і навіть з мамою сваримось."',prompt:'Найсильніша холістична відповідь:',options:[
+    {t:'А) Розкладемо карти на роботу окремо, потім окремо на стосунки',ok:false},
+    {t:'Б) «Чи помічала ти, що ці сфери почали валитися приблизно в один час? Часто за такою зливою стоїть один корінь — пошукаємо його разом»',ok:true},
+    {t:'В) «Не переживай, все буде добре — просто потерпи»',ok:false},
+    {t:'Г) «Вибери, з чого почати — я зроблю рідинг саме на цю сферу»',ok:false}
+  ],why:'Б. Об\'єднання трьох сфер у спільну картину — це і є цілісний підхід. Інші варіанти дроблять, заспокоюють або фокусуються на одній деталі.'},
+  {type:'tf',topic:'Holistic Vision',q:'Якщо клієнт перераховує одразу кілька проблем у різних сферах — найкраще відповісти по кожній окремо, щоб не плутати його.',ok:false,why:'False. Цілісний підхід шукає спільне коріння, а не дробить ситуацію на ізольовані шматки. Часто декілька «проблем» — це прояви одного глибшого патерну.'},
+  {type:'order',topic:'Holistic Vision',title:'Постав кроки cause-and-effect діалогу у правильному порядку:',steps:KC_ORDER_STEPS,correct:[1,2,3,4]},
+
+  // ─── Beyond Words (3) ───
+  {type:'pick',topic:'Beyond Words',q:'Клієнтка пише:',exq:'"Мене не запросили на день народження подруги. Та й добре, не страшно."',prompt:'Що це сигналізує едвайзору?',options:[
+    {t:'А) Вона спокійно сприймає ситуацію — можна йти далі',ok:false},
+    {t:'Б) Несумісність слів і тону: за «не страшно» ховається біль і потреба підтвердження її цінності',ok:true},
+    {t:'В) Це просто факт, без емоції за ним',ok:false},
+    {t:'Г) Треба почекати, поки вона сама розпише більше',ok:false}
+  ],why:'Б. Захисні фрази «не страшно», «нормально», «забили» майже завжди прикривають реальний біль. Метод детектива пропонує не довіряти словам, які заспокоюють.'},
+  {type:'tf',topic:'Beyond Words',q:'Якщо клієнт повторює одне й те саме питання, тільки різними словами — це сигнал, що справжній біль ще не був почутий.',ok:true,why:'True. Повторення майже завжди означає, що відповідь не торкнулася реальної потреби — навіть якщо технічно вона була правильною.'},
+  {type:'match',topic:'Beyond Words',title:'З\'єднай фразу клієнта з тією потребою, яка за нею стоїть:',pairs:KC_BEYOND_PHRASES,targets:NEEDS},
+
+  // ─── Conversation Dynamic (3) ───
+  {type:'pick',topic:'Conversation Dynamic',q:'Сценарій:',exq:'"Минуло 8 секунд тиші, поки ти розкладаєш карти. Клієнтка ще нічого не написала."',prompt:'Який крок утримає зв\'язок?',options:[
+    {t:'А) Промовчати — клієнтка повинна почекати, поки рідинг буде готовий',ok:false},
+    {t:'Б) Швидко дати загальну відповідь, не закінчивши рідинг',ok:false},
+    {t:'В) «Розкладаю — багато енергії навколо твого питання, дай мені ще секунду…»',ok:true},
+    {t:'Г) «Вибач, що так довго»',ok:false}
+  ],why:'В. Це перехідна фраза, яка тримає зв\'язок живим: ти описуєш, що зараз відбувається, і одночасно валідуєш питання клієнтки. Тиша руйнує довіру, а вибачення — підриває твою експертність.'},
+  {type:'tf',topic:'Conversation Dynamic',q:'Інтерактивні фрази на кшталт «Сфокусуйся зі мною на тому, що зараз найбільше тривожить» роблять клієнта живим учасником рідингу, а не пасивним глядачем.',ok:true,why:'True. Інтерактивні техніки — тасування з наміром, вибір числа, фокусування на відчутті — змінюють режим клієнта зі «слухача» на «учасника». Це підсилює довіру і відчуття, що зараз відбувається щось важливе.'},
+  {type:'match',topic:'Conversation Dynamic',title:'Едвайзор-детектив помічає сигнали. З\'єднай поведінку клієнта з потрібним інструментом:',pairs:KC_CONV_SIGNALS.map(p=>({text:p.text,need:p.tool})),targets:CONV_TOOLS.map(t=>({key:t.key,ic:'',title:t.label,short:''}))}
+];
+
+/* ============== UTILS ============== */
+function $(id){return document.getElementById(id)}
+function shuffle(a){const x=[...a];for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]]}return x}
+
+function awardXP(amt,key){
+  if(STATE.rewards[key])return; // уже зачислено
+  STATE.rewards[key]=true;
+  STATE.xp=Math.min(STATE.xp+amt,STATE.maxXP);
+  updateXP();
+  saveState();
+}
+function updateXP(){
+  $('xpNum').textContent=STATE.xp;
+  $('xpMax').textContent=STATE.maxXP;
+  $('xpBar').style.width=(STATE.xp/STATE.maxXP*100)+'%';
+}
+
+/* ============== NAVIGATION ============== */
+function buildNav(){
+  const nav=$('navTabs');
+  nav.innerHTML='';
+  SECTIONS.forEach(s=>{
+    const b=document.createElement('button');
+    b.textContent=s.label;
+    b.dataset.id=s.id;
+    if(!STATE.unlocked[s.id])b.classList.add('locked');
+    if(STATE.current===s.id)b.classList.add('active');
+    b.onclick=()=>{ if(STATE.unlocked[s.id]) go(s.id); };
+    nav.appendChild(b);
+  });
+}
+
+function go(id){
+  if(!STATE.unlocked[id])return;
+  document.querySelectorAll('main section').forEach(s=>s.classList.remove('active'));
+  $('sec-'+id).classList.add('active');
+  STATE.current=id;
+  buildNav();
+  window.scrollTo({top:0,behavior:'smooth'});
+  saveState();
+  if(id==='final'){buildFinal();celebrateFinal()}
+}
+
+function loadInto(id){
+  // unlock & show loader
+  STATE.unlocked[id]=true;
+  saveState();
+  showLoader(id);
+}
+
+let _loaderTimer=null,_loaderTarget=null;
+function showLoader(targetId){
+  const loader=$('loader');
+  const fact=FACTS[Math.floor(Math.random()*FACTS.length)];
+  $('loaderFact').innerHTML='✦ '+fact;
+  $('loaderProgress').style.width='0%';
+  let labels={t1:'Beyond Words',t2:'Holistic Vision',t3:'The Conversation Dynamic',kc:'Перевірка',final:'Підсумок майстерності'};
+  $('loaderLabel').textContent=labels[targetId]||'Завантаження...';
+  loader.classList.add('show');
+  _loaderTarget=targetId;
+  // animate progress over ~5s
+  setTimeout(()=>{ $('loaderProgress').style.width='100%'; },120);
+  if(_loaderTimer)clearTimeout(_loaderTimer);
+  _loaderTimer=setTimeout(()=>{
+    loader.classList.remove('show');
+    go(targetId);
+    _loaderTarget=null;
+  },5500);
+}
+function skipLoader(){
+  if(!_loaderTarget)return;
+  if(_loaderTimer){clearTimeout(_loaderTimer);_loaderTimer=null}
+  $('loader').classList.remove('show');
+  go(_loaderTarget);
+  _loaderTarget=null;
+}
+
+/* ============== SAVE / LOAD ============== */
+function saveState(){
+  try{ localStorage.setItem('nebula_block4',JSON.stringify(STATE)); }catch(e){}
+}
+function loadState(){
+  try{
+    const r=localStorage.getItem('nebula_block4');
+    if(r){
+      const p=JSON.parse(r);
+      Object.assign(STATE,p);
+    }
+  }catch(e){}
+}
+
+/* ============== CELEBRATION ============== */
+function celebrate(originX,originY){
+  const c=$('celebration');
+  c.classList.add('show');
+  const colors=['#6F70F6','#FF48FF','#5CCEFF','#57FFA7','#FFC60A'];
+  const x=originX!=null?originX:window.innerWidth/2;
+  const y=originY!=null?originY:window.innerHeight/2;
+  for(let i=0;i<32;i++){
+    const sp=document.createElement('div');
+    sp.className='spark';
+    sp.style.left=x+'px';
+    sp.style.top=y+'px';
+    sp.style.background=colors[i%colors.length];
+    sp.style.boxShadow='0 0 8px '+colors[i%colors.length];
+    const angle=(i/32)*Math.PI*2;
+    const dist=Math.random()*180+80;
+    sp.style.setProperty('--dx',Math.cos(angle)*dist+'px');
+    sp.style.setProperty('--dy',Math.sin(angle)*dist+'px');
+    c.appendChild(sp);
+    setTimeout(()=>sp.remove(),1700);
+  }
+  setTimeout(()=>c.classList.remove('show'),1700);
+}
+
+/* ============== TOPIC 1: NEEDS GRID — flip cards ============== */
+const ROMAN=['I','II','III','IV','V','VI','VII','VIII','IX','X'];
+function buildNeedsGrid(){
+  const g=$('needsGrid');
+  g.innerHTML='';
+  NEEDS.forEach((n,i)=>{
+    const c=document.createElement('div');
+    c.className='flip-card';
+    c.innerHTML=`
+      <div class="flip-card-inner">
+        <div class="flip-front">
+          <div class="ic-roman">${ROMAN[i]}</div>
+          <h4>${n.title}</h4>
+          <div class="short">${n.short}</div>
+          <span class="flip-hint">приклад</span>
+        </div>
+        <div class="flip-back">
+          <div class="back-label">Як це звучить</div>
+          <div class="back-body">${n.ex}</div>
+          <span class="flip-hint">назад</span>
+        </div>
+      </div>`;
+    c.onclick=()=>c.classList.toggle('flipped');
+    g.appendChild(c);
+  });
+}
+
+/* ============== TOPIC 1: DETECTIVE — flip cards ============== */
+function buildDetective(){
+  const g=$('detectiveGrid');
+  g.innerHTML='';
+  DETECTIVE.forEach(d=>{
+    const c=document.createElement('div');
+    c.className='flip-card';
+    c.innerHTML=`
+      <div class="flip-card-inner">
+        <div class="flip-front">
+          <div class="ic-roman">${d.n}</div>
+          <h4>${d.title}</h4>
+          <div class="short">${d.body}</div>
+          <span class="flip-hint">приклад</span>
+        </div>
+        <div class="flip-back">
+          <div class="back-label">У чаті це звучить так</div>
+          <div class="back-body">«${d.ex}»</div>
+          <span class="flip-hint">назад</span>
+        </div>
+      </div>`;
+    c.onclick=()=>c.classList.toggle('flipped');
+    g.appendChild(c);
+  });
+}
+
+/* ============== GENERIC MATCH SETUP ============== */
+// universal drag-and-match. Allows phrases to move pool↔target↔target.
+// keyAttr: name of dataset key holding the "answer" (need/tool)
+function setupMatch(opts){
+  // opts: {poolEl, targetsEl, phrases:[{text,key}], targets:[{key,label}], keyName, attrAssigned}
+  const {poolEl,targetsEl,phrases,targets,keyName,attrAssigned}=opts;
+  poolEl.innerHTML='';targetsEl.innerHTML='';
+
+  function makePhrase(p){
+    const el=document.createElement('div');
+    el.className='phrase-card';
+    el.draggable=true;
+    el.textContent=p.text;
+    el.dataset[keyName]=p[keyName];
+    el.addEventListener('dragstart',e=>{
+      e.dataTransfer.setData('text/key',p[keyName]);
+      e.dataTransfer.setData('text/text',p.text);
+      e.dataTransfer.setData('text/source','pool');
+      el.classList.add('dragging');
+    });
+    el.addEventListener('dragend',()=>el.classList.remove('dragging'));
+    return el;
+  }
+  shuffle(phrases).forEach(p=>poolEl.appendChild(makePhrase(p)));
+
+  // drop zone for the pool (return phrase from target)
+  poolEl.addEventListener('dragover',e=>{e.preventDefault();poolEl.classList.add('over')});
+  poolEl.addEventListener('dragleave',()=>poolEl.classList.remove('over'));
+  poolEl.addEventListener('drop',e=>{
+    e.preventDefault();poolEl.classList.remove('over');
+    const text=e.dataTransfer.getData('text/text');
+    const source=e.dataTransfer.getData('text/source');
+    if(source!=='target')return; // pool→pool no-op
+    // find the source target and clear it
+    targetsEl.querySelectorAll('.need-target').forEach(t=>{
+      if(t.dataset.assignedText===text){
+        t.classList.remove('filled');
+        const ans=t.querySelector('.ans');
+        ans.textContent='';
+        delete ans.dataset[attrAssigned];
+        delete t.dataset.assignedText;
+        delete t.dataset[attrAssigned];
+      }
+    });
+    // re-add phrase chip to pool with proper data
+    const phraseData=phrases.find(p=>p.text===text);
+    if(phraseData)poolEl.appendChild(makePhrase(phraseData));
+  });
+
+  targets.forEach(n=>{
+    const t=document.createElement('div');
+    t.className='need-target';
+    t.dataset.key=n.key;
+    const ic=n.ic||'';
+    t.innerHTML=`<span class="lbl">${ic?ic+' ':''}${n.title||n.label}</span><span class="ans"></span>`;
+    const ans=t.querySelector('.ans');
+    // make answer chip draggable from the target
+    ans.addEventListener('dragstart',e=>{
+      if(!t.dataset.assignedText)return;
+      e.dataTransfer.setData('text/key',t.dataset[attrAssigned]);
+      e.dataTransfer.setData('text/text',t.dataset.assignedText);
+      e.dataTransfer.setData('text/source','target');
+      ans.classList.add('dragging');
+    });
+    ans.addEventListener('dragend',()=>ans.classList.remove('dragging'));
+
+    t.addEventListener('dragover',e=>{e.preventDefault();t.classList.add('over')});
+    t.addEventListener('dragleave',()=>t.classList.remove('over'));
+    t.addEventListener('drop',e=>{
+      e.preventDefault();t.classList.remove('over');
+      const key=e.dataTransfer.getData('text/key');
+      const text=e.dataTransfer.getData('text/text');
+      const source=e.dataTransfer.getData('text/source');
+      if(!text)return;
+      // remove this phrase from any other target
+      targetsEl.querySelectorAll('.need-target').forEach(x=>{
+        if(x.dataset.assignedText===text && x!==t){
+          x.classList.remove('filled');
+          x.querySelector('.ans').textContent='';
+          delete x.dataset.assignedText;
+          delete x.dataset[attrAssigned];
+        }
+      });
+      // remove phrase from pool if it came from there
+      if(source==='pool'){
+        [...poolEl.children].forEach(x=>{ if(x.textContent===text)x.remove(); });
+      }
+      // if target already had a phrase — push it back to pool
+      if(t.dataset.assignedText && t.dataset.assignedText!==text){
+        const oldText=t.dataset.assignedText;
+        const oldData=phrases.find(p=>p.text===oldText);
+        if(oldData)poolEl.appendChild(makePhrase(oldData));
+      }
+      // commit
+      ans.textContent=text;
+      t.dataset.assignedText=text;
+      t.dataset[attrAssigned]=key;
+      ans.draggable=true;
+      t.classList.add('filled');
+    });
+    targetsEl.appendChild(t);
+  });
+}
+
+/* ============== TOPIC 1: MATCH ============== */
+function buildMatch(){
+  setupMatch({
+    poolEl:$('phrasePool'),
+    targetsEl:$('needTargets'),
+    phrases:PHRASES.map(p=>({text:p.text,need:p.need,key:p.need})),
+    targets:NEEDS,
+    keyName:'need',
+    attrAssigned:'assignedNeed'
+  });
+}
+function checkMatch(){
+  const targets=document.querySelectorAll('#needTargets .need-target');
+  let ok=0,total=NEEDS.length;
+  targets.forEach(t=>{ if(t.dataset.assignedNeed===t.dataset.key)ok++ });
+  const fb=$('matchFb');
+  if(ok===total){
+    fb.className='match-fb ok';
+    fb.textContent='✦ Усі 5 пар правильні!';
+    awardXP(25,'t1_match');
+    celebrate(window.innerWidth/2,window.innerHeight*0.5);
+    targets.forEach(t=>t.classList.add('filled'));
+    checkT1Complete();
+  }else{
+    fb.className='match-fb bad';
+    fb.textContent=`Поки правильно ${ok} з ${total}. Можеш переставити фрази й спробувати ще — зверни увагу на «Коли це вже зміниться?»: це не Надія, а Безпека.`;
+  }
+}
+function resetMatch(scope){
+  if(scope==='t1'){buildMatch();$('matchFb').textContent=''}
+  if(scope==='t3'){buildConvMatch();$('convMatchFb').textContent=''}
+}
+
+/* ============== TOPIC 1: PICK ONE ============== */
+function buildPickT1(){
+  const wrap=$('pickT1');
+  wrap.innerHTML=`
+    <div class="pick-q">${PICK_T1.q}<span class="ex-q">${PICK_T1.exq}</span><div style="margin-top:14px;font-family:'Questrial',sans-serif;font-size:14px;color:#aab1bf;font-style:normal">${PICK_T1.prompt}</div></div>
+    <div class="pick-opts" id="pickT1Opts"></div>
+    <div class="pick-explain" id="pickT1Ex"></div>`;
+  const opts=$('pickT1Opts');
+  PICK_T1.options.forEach((o,i)=>{
+    const b=document.createElement('button');
+    b.className='pick-opt';
+    b.textContent=o.t;
+    b.onclick=()=>{
+      if(b.classList.contains('locked'))return;
+      [...opts.children].forEach(x=>{x.classList.add('locked')});
+      if(o.ok){
+        b.classList.add('correct');
+        awardXP(10,'t1_pick');
+        celebrate();
+        checkT1Complete();
+      }else{
+        b.classList.add('wrong');
+        // show correct
+        [...opts.children].forEach((x,j)=>{
+          if(PICK_T1.options[j].ok)x.classList.add('correct');
+        });
+      }
+      const ex=$('pickT1Ex');
+      ex.classList.add('show');
+      ex.innerHTML='<strong>'+(o.ok?'Правильно. ':'Не зовсім. ')+'</strong>'+o.why+(o.ok?'':' Правильна відповідь — B.');
+    };
+    opts.appendChild(b);
+  });
+}
+
+function checkT1Complete(){
+  if(STATE.rewards.t1_match && STATE.rewards.t1_pick){
+    if(!STATE.badges.t1){STATE.badges.t1=true;saveState()}
+    $('t1Next').disabled=false;
+    $('t1Next').style.opacity='1';
+  }
+}
+
+/* ============== TOPIC 2: ORDER ============== */
+let orderState=[];
+function buildOrder(){
+  orderState=shuffle(ORDER_STEPS).map(s=>s.id);
+  renderOrder();
+}
+function renderOrder(){
+  const list=$('orderList');
+  list.innerHTML='';
+  orderState.forEach((id,idx)=>{
+    const step=ORDER_STEPS.find(s=>s.id===id);
+    const el=document.createElement('div');
+    el.className='order-item';
+    el.draggable=true;
+    el.dataset.id=id;
+    el.innerHTML=`<div class="pos">${idx+1}</div><div class="txt">${step.txt}</div>`;
+    el.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/id',id);el.classList.add('dragging')});
+    el.addEventListener('dragend',()=>el.classList.remove('dragging'));
+    el.addEventListener('dragover',e=>e.preventDefault());
+    el.addEventListener('drop',e=>{
+      e.preventDefault();
+      const fromId=parseInt(e.dataTransfer.getData('text/id'));
+      const toId=id;
+      if(fromId===toId)return;
+      const fromIdx=orderState.indexOf(fromId);
+      const toIdx=orderState.indexOf(toId);
+      orderState.splice(fromIdx,1);
+      orderState.splice(toIdx,0,fromId);
+      renderOrder();
+    });
+    list.appendChild(el);
+  });
+}
+function checkOrder(){
+  const items=document.querySelectorAll('#orderList .order-item');
+  let ok=true;
+  items.forEach((el,i)=>{
+    el.classList.remove('correct','wrong');
+    if(parseInt(el.dataset.id)===ORDER_CORRECT[i]){el.classList.add('correct')}
+    else{el.classList.add('wrong');ok=false}
+  });
+  const fb=$('orderFb');
+  if(ok){
+    fb.className='match-fb ok';
+    fb.textContent='✦ Послідовність правильна!';
+    awardXP(15,'t2_order');
+    celebrate();
+    checkT2Complete();
+  }else{
+    fb.className='match-fb bad';
+    fb.textContent='Підказка: спершу клієнт впізнає сценарій, потім тільки після цього розуміє, чого хоче.';
+  }
+}
+
+/* ============== TOPIC 2: TF ============== */
+function buildTfT2(){
+  const wrap=$('tfT2');
+  wrap.innerHTML='';
+  TF_T2.forEach((q,i)=>{
+    const div=document.createElement('div');
+    div.className='tf-q';
+    div.innerHTML=`<div class="stmt">${q.s}</div>
+      <div class="tf-btns">
+        <button class="tf-btn" data-v="true">True</button>
+        <button class="tf-btn" data-v="false">False</button>
+      </div>
+      <div class="tf-explain"></div>`;
+    const btns=div.querySelectorAll('.tf-btn');
+    btns.forEach(b=>{
+      b.onclick=()=>{
+        if([...btns].some(x=>x.classList.contains('locked')))return;
+        const ans=b.dataset.v==='true';
+        btns.forEach(x=>x.classList.add('locked'));
+        b.classList.add('selected');
+        b.classList.add(ans?'true':'false');
+        const ex=div.querySelector('.tf-explain');
+        ex.classList.add('show');
+        ex.innerHTML=`<strong>${ans===q.ok?'Правильно. ':'Не зовсім. '}</strong>${q.why}`;
+        if(ans===q.ok){
+          awardXP(5,'t2_tf_'+i);
+          celebrate(b.getBoundingClientRect().left+50,b.getBoundingClientRect().top+10);
+        }
+        // count answered
+        const total=document.querySelectorAll('#tfT2 .tf-q .tf-btn.locked').length/2;
+        if(total===TF_T2.length){
+          checkT2Complete();
+        }
+      };
+    });
+    wrap.appendChild(div);
+  });
+}
+
+function checkT2Complete(){
+  // need: order ok + at least 2 of 3 TF answered correctly
+  const tfAwarded=Object.keys(STATE.rewards).filter(k=>k.startsWith('t2_tf_')).length;
+  if(STATE.rewards.t2_order && tfAwarded>=2){
+    if(!STATE.badges.t2){STATE.badges.t2=true;saveState()}
+    $('t2Next').disabled=false;
+    $('t2Next').style.opacity='1';
+  }
+}
+
+/* ============== TOPIC 3: BRIDGE CLASSIFY ============== */
+let bridgeAssign={}; // phrase text -> type
+function buildBridge(){
+  bridgeAssign={};
+  const pool=$('bridgePool');
+  pool.innerHTML='';
+  shuffle(BRIDGE_PHRASES).forEach(p=>{
+    const el=document.createElement('div');
+    el.className='bridge-phrase';
+    el.draggable=true;
+    el.textContent=p.t;
+    el.dataset.type=p.type;
+    el.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/t',p.t);e.dataTransfer.setData('text/type',p.type);el.classList.add('dragging')});
+    el.addEventListener('dragend',()=>el.classList.remove('dragging'));
+    pool.appendChild(el);
+  });
+  document.querySelectorAll('.bridge-type .drops').forEach(d=>d.innerHTML='');
+}
+function dropBridge(e){
+  e.preventDefault();
+  const target=e.currentTarget;
+  target.classList.remove('over');
+  const t=e.dataTransfer.getData('text/t');
+  const type=e.dataTransfer.getData('text/type');
+  bridgeAssign[t]={zone:target.dataset.type,type};
+  // remove from previous zone
+  document.querySelectorAll('.bridge-type .drops .drop-phrase').forEach(x=>{ if(x.textContent.replace(/[«»]/g,'').trim()===t.replace(/[«»]/g,'').trim())x.remove(); });
+  // hide from pool
+  [...$('bridgePool').children].forEach(x=>{ if(x.textContent===t)x.style.display='none' });
+  // add chip into zone
+  const chip=document.createElement('div');
+  chip.className='drop-phrase';
+  chip.textContent=t;
+  target.querySelector('.drops').appendChild(chip);
+}
+function checkBridge(){
+  const total=BRIDGE_PHRASES.length;
+  if(Object.keys(bridgeAssign).length<total){
+    $('bridgeFb').className='match-fb bad';
+    $('bridgeFb').textContent='Розклади всі фрази до зон.';
+    return;
+  }
+  let ok=0;
+  Object.values(bridgeAssign).forEach(v=>{ if(v.zone===v.type)ok++ });
+  const fb=$('bridgeFb');
+  if(ok===total){
+    fb.className='match-fb ok';
+    fb.textContent='✦ Усі фрази на своїх місцях!';
+    awardXP(15,'t3_bridge');
+    celebrate();
+    checkT3Complete();
+  }else{
+    fb.className='match-fb bad';
+    fb.textContent=`Поки правильно ${ok} з ${total}. Підказка: «розкладаю карти» — це процесні (опис дії), «відчуваю енергію» — емоційні.`;
+  }
+}
+
+/* ============== TOPIC 3: CONV MATCH ============== */
+function buildConvMatch(){
+  setupMatch({
+    poolEl:$('convPhrasePool'),
+    targetsEl:$('convNeedTargets'),
+    phrases:CONV_PHRASES.map(p=>({text:p.text,tool:p.tool,key:p.tool})),
+    targets:CONV_TOOLS.map(t=>({key:t.key,ic:'✦',title:t.label})),
+    keyName:'tool',
+    attrAssigned:'assignedTool'
+  });
+}
+function checkConvMatch(){
+  const targets=document.querySelectorAll('#convNeedTargets .need-target');
+  let ok=0,total=CONV_TOOLS.length;
+  targets.forEach(t=>{ if(t.dataset.assignedTool===t.dataset.key)ok++ });
+  const fb=$('convMatchFb');
+  if(ok===total){
+    fb.className='match-fb ok';
+    fb.textContent='✦ Усі пари правильні!';
+    awardXP(20,'t3_match');
+    celebrate();
+    targets.forEach(t=>t.classList.add('filled'));
+    checkT3Complete();
+  }else{
+    fb.className='match-fb bad';
+    fb.textContent=`Поки правильно ${ok} з ${total}. Можеш переставити фрази або скинути й спробувати ще раз.`;
+  }
+}
+
+/* ============== TOPIC 3: PAUSE TIMER ============== */
+let pauseTimer=null,pauseSec=0,pauseLocked=false,pauseStarted=false;
+function buildPause(){
+  pauseLocked=false;pauseStarted=false;pauseSec=7;
+  if(pauseTimer){clearInterval(pauseTimer);pauseTimer=null}
+  const wrap=$('pauseSim');
+  wrap.innerHTML=`
+    <div class="scene">${PAUSE_SCENE.scene}</div>
+    <div id="pauseStartArea" style="margin:18px 0">
+      <p class="body" style="margin-bottom:14px;color:#aab1bf">Коли натиснеш — почнеться таймер на 7 секунд. За цей час треба обрати одну з трьох перехідних фраз. Як у реальному чаті: пауза занадто довга — клієнтка починає сумніватись, що ти ще там.</p>
+      <button class="cta" id="pauseStartBtn">Почати симуляцію</button>
+    </div>
+    <div class="pause-timer" id="pauseT" style="display:none">
+      <svg width="90" height="90" viewBox="0 0 90 90"><circle class="ring-bg" cx="45" cy="45" r="40"/><circle class="ring-fill" cx="45" cy="45" r="40" id="pauseRing"/></svg>
+      <span id="pauseSec">7</span>
+    </div>
+    <div class="pause-opts" id="pauseOpts" style="display:none"></div>`;
+  const opts=$('pauseOpts');
+  const orderedOpts=shuffle(PAUSE_SCENE.options);
+  orderedOpts.forEach(o=>{
+    const b=document.createElement('button');
+    b.className='pause-opt';
+    b.textContent=o.t;
+    b.onclick=()=>{
+      if(!pauseStarted||pauseLocked)return;
+      pauseLocked=true;
+      if(pauseTimer){clearInterval(pauseTimer);pauseTimer=null}
+      [...opts.children].forEach(x=>x.style.pointerEvents='none');
+      if(o.ok){
+        b.classList.add('correct');
+        awardXP(10,'t3_pause');
+        celebrate(b.getBoundingClientRect().left+100,b.getBoundingClientRect().top+10);
+      }else{
+        b.classList.add('wrong');
+        [...opts.children].forEach(x=>{ if(PAUSE_SCENE.options.find(p=>p.t===x.textContent)?.ok)x.classList.add('correct') });
+      }
+      const ex=document.createElement('div');
+      ex.style.cssText='margin-top:14px;padding:14px;background:rgba(0,0,0,.25);border-radius:10px;font-size:13px;color:#aab1bf;line-height:1.6;text-align:left';
+      ex.innerHTML=`<strong style="color:#F4F4E6;font-family:'Lora',serif">${o.ok?'Сильно. ':'Не зовсім. '}</strong>${o.why}`;
+      wrap.appendChild(ex);
+      checkT3Complete();
+    };
+    opts.appendChild(b);
+  });
+  $('pauseStartBtn').onclick=()=>{
+    pauseStarted=true;
+    $('pauseStartArea').style.display='none';
+    $('pauseT').style.display='flex';
+    $('pauseOpts').style.display='flex';
+    const ringFill=document.querySelector('#pauseRing');
+    const total=251.2;
+    pauseTimer=setInterval(()=>{
+      pauseSec--;
+      $('pauseSec').textContent=pauseSec;
+      ringFill.style.strokeDashoffset=total*(1-pauseSec/7);
+      if(pauseSec<=2)$('pauseT').classList.add('danger');
+      if(pauseSec<=0){
+        clearInterval(pauseTimer);pauseTimer=null;
+        if(!pauseLocked){
+          pauseLocked=true;
+          const fb=document.createElement('div');
+          fb.style.cssText='margin-top:12px;color:#ff8c80;font-size:13px;text-align:center';
+          fb.textContent='Час вийшов. Клієнтка може почати сумніватись, що ти ще тут.';
+          wrap.appendChild(fb);
+        }
+      }
+    },1000);
+  };
+}
+
+function checkT3Complete(){
+  if(STATE.rewards.t3_bridge && STATE.rewards.t3_match && STATE.rewards.t3_pause){
+    if(!STATE.badges.t3){STATE.badges.t3=true;saveState()}
+    $('t3Next').disabled=false;
+    $('t3Next').style.opacity='1';
+  }
+}
+
+/* ============== KNOWLEDGE CHECK ============== */
+let kcIdx=0,kcResults=[];
+function buildKC(){
+  kcIdx=0;kcResults=[];
+  renderKCProgress();
+  renderKCQuestion();
+}
+function renderKCProgress(){
+  const p=$('kcProgress');
+  p.innerHTML='';
+  KC_QUESTIONS.forEach((q,i)=>{
+    const d=document.createElement('div');
+    d.className='kc-dot';
+    if(i<kcIdx){d.classList.add('done');d.classList.add(kcResults[i]?'ok':'bad')}
+    if(i===kcIdx)d.classList.add('cur');
+    p.appendChild(d);
+  });
+}
+function renderKCQuestion(){
+  const wrap=$('kcContainer');
+  wrap.innerHTML='';
+  if(kcIdx>=KC_QUESTIONS.length){
+    showKCResult();return;
+  }
+  const q=KC_QUESTIONS[kcIdx];
+  const head=document.createElement('div');
+  head.style.cssText='text-align:center;margin-bottom:16px;color:#888;font-size:11px;letter-spacing:2px;text-transform:uppercase';
+  head.textContent=`Питання ${kcIdx+1} з ${KC_QUESTIONS.length} · ${q.topic}`;
+  wrap.appendChild(head);
+  const card=document.createElement('div');
+  card.style.cssText='padding:28px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:18px';
+  if(q.type==='order'){
+    card.innerHTML=`<div class="pick-q">${q.title}</div><div class="order-list" id="kcOrder"></div><div class="match-actions"><span class="match-fb" id="kcFb"></span><button class="cta outline" id="kcCheck">Перевірити</button></div>`;
+    wrap.appendChild(card);
+    let st=shuffle(q.steps).map(s=>s.id);
+    function rOrd(){
+      const list=$('kcOrder');list.innerHTML='';
+      st.forEach((id,idx)=>{
+        const step=q.steps.find(s=>s.id===id);
+        const el=document.createElement('div');el.className='order-item';el.draggable=true;el.dataset.id=id;
+        el.innerHTML=`<div class="pos">${idx+1}</div><div class="txt">${step.txt}</div>`;
+        el.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/id',id);el.classList.add('dragging')});
+        el.addEventListener('dragend',()=>el.classList.remove('dragging'));
+        el.addEventListener('dragover',e=>e.preventDefault());
+        el.addEventListener('drop',e=>{e.preventDefault();const f=parseInt(e.dataTransfer.getData('text/id'));if(f===id)return;const fi=st.indexOf(f),ti=st.indexOf(id);st.splice(fi,1);st.splice(ti,0,f);rOrd()});
+        list.appendChild(el);
+      });
+    }
+    rOrd();
+    $('kcCheck').onclick=()=>{
+      let ok=true;document.querySelectorAll('#kcOrder .order-item').forEach((el,i)=>{el.classList.remove('correct','wrong');if(parseInt(el.dataset.id)===q.correct[i]){el.classList.add('correct')}else{el.classList.add('wrong');ok=false}});
+      kcAnswerLock(ok,'Правильна послідовність: спершу клієнт впізнає сценарій, потім розуміє, чого хоче. Без цього маленька дія в кінці залишається теорією.');
+    };
+  }else if(q.type==='tf'){
+    card.innerHTML=`<div class="pick-q" style="font-style:italic">${q.q}</div><div class="tf-btns" style="margin-top:18px;justify-content:center"><button class="tf-btn" data-v="true">True</button><button class="tf-btn" data-v="false">False</button></div><div class="pick-explain" id="kcEx"></div>`;
+    wrap.appendChild(card);
+    card.querySelectorAll('.tf-btn').forEach(b=>{
+      b.onclick=()=>{
+        if(b.classList.contains('locked'))return;
+        card.querySelectorAll('.tf-btn').forEach(x=>x.classList.add('locked'));
+        const ans=b.dataset.v==='true';
+        b.classList.add('selected');b.classList.add(ans?'true':'false');
+        kcAnswerLock(ans===q.ok,q.why);
+      };
+    });
+  }else if(q.type==='pick'){
+    let exq=q.exq?`<span class="ex-q">${q.exq}</span>`:'';
+    card.innerHTML=`<div class="pick-q">${q.q}${exq}<div style="margin-top:14px;font-family:'Questrial',sans-serif;font-size:14px;color:#aab1bf;font-style:normal">${q.prompt}</div></div><div class="pick-opts" id="kcOpts"></div><div class="pick-explain" id="kcEx"></div>`;
+    wrap.appendChild(card);
+    const opts=$('kcOpts');
+    q.options.forEach(o=>{
+      const b=document.createElement('button');b.className='pick-opt';b.textContent=o.t;
+      b.onclick=()=>{
+        if(b.classList.contains('locked'))return;
+        [...opts.children].forEach(x=>x.classList.add('locked'));
+        if(o.ok){b.classList.add('correct')}else{b.classList.add('wrong');[...opts.children].forEach((x,j)=>{if(q.options[j].ok)x.classList.add('correct')})}
+        kcAnswerLock(o.ok,q.why);
+      };
+      opts.appendChild(b);
+    });
+  }else if(q.type==='match'){
+    card.innerHTML=`<div class="pick-q">${q.title}</div><div class="match-cols" style="margin-top:18px"><div class="match-col"><h5>Фраза</h5><div id="kcPhrasePool" class="match-pool-zone"></div></div><div class="match-col"><h5>Правильна категорія</h5><div id="kcTargets"></div></div></div><div class="match-actions"><span class="match-fb" id="kcFb"></span><button class="cta outline" id="kcReset">Скинути</button><button class="cta outline" id="kcCheck">Перевірити</button></div>`;
+    wrap.appendChild(card);
+    const buildKcMatch=()=>{
+      setupMatch({
+        poolEl:$('kcPhrasePool'),
+        targetsEl:$('kcTargets'),
+        phrases:q.pairs.map(p=>({text:p.text,need:p.need,key:p.need})),
+        targets:q.targets.map(tt=>({key:tt.key,ic:tt.ic||'✦',title:tt.title})),
+        keyName:'need',
+        attrAssigned:'assignedNeed'
+      });
+    };
+    buildKcMatch();
+    $('kcReset').onclick=()=>{
+      // remove explain/nb, restore buttons
+      const ex=document.querySelector('#kcContainer .pick-explain');if(ex){ex.classList.remove('show');ex.innerHTML=''}
+      const nb=document.querySelector('#kcContainer .kc-next-btn');if(nb)nb.remove();
+      document.querySelectorAll('#kcContainer #kcCheck, #kcContainer #kcReset').forEach(b=>{b.disabled=false;b.style.opacity='';b.style.cursor=''});
+      const fb=$('kcFb');if(fb){fb.textContent='';fb.className='match-fb'}
+      kcResults[kcIdx]=undefined;
+      buildKcMatch();
+      renderKCProgress();
+    };
+    $('kcCheck').onclick=()=>{
+      let ok=true,total=q.targets.length,oks=0;
+      document.querySelectorAll('#kcTargets .need-target').forEach(t=>{if(t.dataset.assignedNeed===t.dataset.key)oks++;else ok=false});
+      kcAnswerLock(ok,ok?'Усі пари правильні. Це і є метод декодування — почути потребу за словами.':'Не всі пари правильні. Тут правильно '+oks+' з '+total+'. Можеш скинути та спробувати ще раз.');
+    };
+  }
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function kcAnswerLock(ok,why){
+  // guard: prevent duplicate next-button when checker is clicked twice
+  if(document.querySelector('#kcContainer .kc-next-btn'))return;
+  kcResults[kcIdx]=ok;
+  if(ok){awardXP(10,'kc_'+kcIdx);celebrate()}
+  // disable Перевірити / Скинути buttons
+  document.querySelectorAll('#kcContainer #kcCheck, #kcContainer #kcReset').forEach(b=>{b.disabled=true;b.style.opacity='.5';b.style.cursor='default'});
+  // показати explain
+  const ex=document.querySelector('#kcContainer .pick-explain')||document.querySelector('#kcContainer .match-fb');
+  if(ex){
+    if(ex.classList.contains('pick-explain')){ex.classList.add('show');ex.innerHTML=`<strong>${ok?'Правильно. ':'Не зовсім. '}</strong>${why}`}
+    else{ex.className='match-fb '+(ok?'ok':'bad');ex.textContent=(ok?'✦ ':'')+why}
+  }
+  // next button
+  const nb=document.createElement('button');
+  nb.className='cta kc-next-btn';nb.style.marginTop='22px';nb.style.display='block';nb.style.marginLeft='auto';
+  nb.textContent=kcIdx<KC_QUESTIONS.length-1?'Наступне питання':'Побачити результат';
+  nb.onclick=()=>{kcIdx++;renderKCProgress();renderKCQuestion()};
+  document.querySelector('#kcContainer > div:last-child').appendChild(nb);
+  renderKCProgress();
+}
+function showKCResult(){
+  const ok=kcResults.filter(Boolean).length;
+  const total=kcResults.length;
+  const pct=Math.round(ok/total*100);
+  const passed=pct>=85;
+  $('kcContainer').innerHTML=`
+    <div style="text-align:center;padding:40px 20px;background:rgba(255,255,255,.03);border-radius:20px;border:1px solid rgba(255,255,255,.08)">
+      <div style="font-size:11px;letter-spacing:3px;color:#888;text-transform:uppercase">Knowledge Check</div>
+      <div class="final-num">${ok}<small>/${total}</small></div>
+      <h3 style="font-family:'Lora',serif;font-size:24px;margin-bottom:8px;color:${passed?'#7effc1':'#ffd95c'}">${pct}% — ${passed?'Пройдено':'Близько'}</h3>
+      <p style="color:#aab1bf;line-height:1.5;max-width:480px;margin:0 auto 24px">${passed?'Перевірку пройдено впевнено. Можна забирати свій підсумок майстерності.':'Прохідний бал — 85%. Подивись, де виникли сумніви, і спробуй ще раз — це не покарання, а підказка.'}</p>
+      ${passed?'':'<button class="cta" onclick="retryKC()">Спробувати знову</button>'}
+    </div>`;
+  if(passed){
+    $('kcNext').disabled=false;$('kcNext').style.opacity='1';
+    if(!STATE.rewards.kc_pass){STATE.rewards.kc_pass=true;saveState()}
+    setTimeout(()=>celebrate(),300);
+  }
+}
+function retryKC(){
+  buildKC();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ============== FINAL ============== */
+const RANKS=[
+  {min:0,max:99,name:'Перший крок',desc:'Ти вже відрізняєш поверхню від глибини. Попереду — практика, де теорія перетворюється на майстерність.'},
+  {min:100,max:159,name:'Чуєш суть',desc:'Чуєш не лише слова, але й те, що за ними. Твої перші чати точно будуть відрізнятись від інших.'},
+  {min:160,max:209,name:'Провідник',desc:'Бачиш ціле — від поверхневого питання до конкретної дії. Це рівень, на якому клієнти повертаються знову.'},
+  {min:210,max:240,name:'Майстер сесії',desc:'Інтегрована майстерність. Ти не просто відповідаєш — створюєш моменти справжньої ясності для клієнтів.'}
+];
+const BADGES=[
+  {key:'t1',ic:'🌒',title:'Чує суть',desc:'За поверхневою фразою — справжній біль'},
+  {key:'t2',ic:'🌕',title:'Бачить ціле',desc:'Окремі сюжети — спільне коріння'},
+  {key:'t3',ic:'🌌',title:'Тримає потік',desc:'Веде клієнта через паузи'}
+];
+function buildFinal(){
+  $('finalXP').textContent=STATE.xp;
+  $('finalXPMax').textContent=STATE.maxXP;
+  const rank=RANKS.find(r=>STATE.xp>=r.min && STATE.xp<=r.max)||RANKS[0];
+  $('finalRankName').innerHTML=rank.name;
+  $('finalRankDesc').textContent=rank.desc;
+  const row=$('badgesRow');
+  row.innerHTML='';
+  BADGES.forEach(b=>{
+    const earned=STATE.badges[b.key];
+    const el=document.createElement('div');
+    el.className='badge'+(earned?' earned':'');
+    el.innerHTML=`<span class="icon">${b.ic}</span><h4>${b.title}</h4><p>${earned?b.desc:'Ще не отримано'}</p>`;
+    row.appendChild(el);
+  });
+}
+function celebrateFinal(){
+  setTimeout(()=>celebrate(),400);
+  setTimeout(()=>celebrate(window.innerWidth*0.3,window.innerHeight*0.4),900);
+  setTimeout(()=>celebrate(window.innerWidth*0.7,window.innerHeight*0.4),1400);
+}
+
+/* ============== RESTART ============== */
+function restart(){
+  if(!confirm('Скинути весь прогрес і пройти модуль ще раз?'))return;
+  localStorage.removeItem('nebula_block4');
+  Object.assign(STATE,{xp:0,maxXP:240,rewards:{},unlocked:{home:true,t1:true,t2:false,t3:false,kc:false,final:false},badges:{t1:false,t2:false,t3:false},current:'home'});
+  initAll();
+  go('home');
+}
+
+/* ============== INIT ============== */
+function initAll(){
+  buildNav();
+  updateXP();
+  buildNeedsGrid();
+  buildDetective();
+  buildMatch();
+  buildPickT1();
+  buildOrder();
+  buildTfT2();
+  buildBridge();
+  buildConvMatch();
+  buildPause();
+  buildKC();
+  buildFinal();
+  // restore section visibility
+  document.querySelectorAll('main section').forEach(s=>s.classList.remove('active'));
+  $('sec-'+(STATE.current||'home')).classList.add('active');
+  // restore checkers
+  checkT1Complete();
+  checkT2Complete();
+  checkT3Complete();
+  if(STATE.rewards.kc_pass){$('kcNext').disabled=false;$('kcNext').style.opacity='1'}
+  // restore commit
+  try{const c=localStorage.getItem('nebula_commit');if(c)$('commitText').value=c}catch(e){}
+  $('commitText').addEventListener('input',e=>{try{localStorage.setItem('nebula_commit',e.target.value)}catch(e){}});
+}
+
+loadState();
+initAll();
+</script>
+</body>
+</html>
